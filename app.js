@@ -193,3 +193,30 @@ function parseCsv(source){const lines=source.replace(/^\uFEFF/,'').split(/\r?\n/
 el('download-template').addEventListener('click',()=>{const content='clientId,seatLabel,fingerprintDigest,validUntil,permissions\nDEMO,SIPRE-001,DEMO_TEST_123456,2027-12-31,SIPRE\n';const blob=new Blob([content],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vrlab-plantilla-demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 el('csv-file').addEventListener('change',async()=>{const target=el('csv-result');target.replaceChildren();const file=el('csv-file').files?.[0];if(!file)return;if(file.size>1024*1024){target.append(node('p','Máximo 1 MB.'));return;}try{const rows=parseCsv(await file.text());const valid=rows.filter(x=>x.status==='Válida').length;const rejected=rows.length-valid;target.append(node('div',valid+' válidas · '+rejected+' rechazadas · SIN IMPORTAR DATOS','csv-summary'));target.append(makeTable([['Fila','line'],['Cliente','clientId'],['Puesto','seatLabel'],['Estado','status'],['Observaciones','reason']],rows));}catch(err){target.append(node('p',err.message));}});
 if(auth){onAuthStateChanged(auth,async(user)=>{if(!user){hide('workspace',true);hide('auth-wrap',false);hide('checking',true);hide('setup',true);hide('login',false);return;}try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true){await signOut(auth);setError('Esta cuenta no tiene el rol administrador.');return;}el('identity').textContent=user.email||'Cuenta autorizada';hide('auth-wrap',true);hide('workspace',false);}catch{await signOut(auth);setError('No se pudo verificar el acceso.');}});el('login-form').addEventListener('submit',async(event)=>{event.preventDefault();setError('');el('login-button').disabled=true;try{await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value);el('password').value='';}catch{setError('No se pudo iniciar sesión. Revisá tus credenciales.');}finally{el('login-button').disabled=false;}});el('reset').addEventListener('click',async()=>{const email=el('email').value.trim();if(!email){setError('Ingresá tu correo primero.');return;}try{await sendPasswordResetEmail(auth,email);setError('Si existe la cuenta, recibirás instrucciones por correo.');}catch{setError('No se pudo procesar la solicitud.');}});el('logout').addEventListener('click',()=>signOut(auth));}
+
+
+/** Efecto de profundidad: desplazamiento limitado dentro de hero, sin trackers ni red. */
+function initHeroMotion(){
+ const hero=document.querySelector('.hero');
+ const art=hero?.querySelector('.hero-art');
+ if(!hero||!art||!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches)return;
+ let raf=0;
+ const reset=()=>{if(raf)cancelAnimationFrame(raf);raf=0;art.style.setProperty('--pointer-x','0');art.style.setProperty('--pointer-y','0');art.style.setProperty('--glow-x','50%');art.style.setProperty('--glow-y','50%');};
+ hero.addEventListener('pointermove',(event)=>{
+   if(event.pointerType!=='mouse'&&event.pointerType!=='pen')return;
+   const r=hero.getBoundingClientRect();
+   const x=Math.max(-1,Math.min(1,((event.clientX-r.left)/r.width-.5)*2));
+   const y=Math.max(-1,Math.min(1,((event.clientY-r.top)/r.height-.5)*2));
+   if(raf)cancelAnimationFrame(raf);
+   raf=requestAnimationFrame(()=>{
+     art.style.setProperty('--pointer-x',String(x));
+     art.style.setProperty('--pointer-y',String(y));
+     art.style.setProperty('--glow-x',((x+1)*50)+'%');
+     art.style.setProperty('--glow-y',((y+1)*50)+'%');
+     raf=0;
+   });
+ },{passive:true});
+ hero.addEventListener('pointerleave',reset);
+ window.addEventListener('blur',reset);
+}
+initHeroMotion();
