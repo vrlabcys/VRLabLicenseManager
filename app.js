@@ -1,3 +1,4 @@
+import { projectVisorAccess, demoSimDronGroups, demoSimDronScenes, isActivationCodeFormat } from './visor-access.js';
 import { products, productCatalog } from './product-catalog.js';
 import { sceneTypes, scenes, licenseTypes, isSceneEnabled, resolveSceneAccess } from './license-definitions.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
@@ -39,6 +40,55 @@ clients.forEach(name=>{const items=sample.filter(x=>x.client===name);const c=nod
 el('devices-table').append(makeTable([['Dispositivo','device'],['Puesto','label'],['Huella ficticia','digest'],['Último contacto','last'],['Estado','status']],sample));
 
 
+
+const demoGrantedSceneIds=new Set(['demo-basic-1','demo-inter-1']);
+function renderVisorPreview(){
+ const section=el('visor-preview');
+ hide('visor-preview',selectedProductId!=='simdron');
+ if(selectedProductId!=='simdron')return;
+ const list=el('visor-grant-checklist');
+ list.replaceChildren();
+ for(const scene of demoSimDronScenes){
+   const group=demoSimDronGroups.find(g=>g.id===scene.groupId);
+   const label=node('label','','visor-scene-option');
+   const check=document.createElement('input');
+   check.type='checkbox';check.checked=demoGrantedSceneIds.has(scene.id);
+   check.addEventListener('change',()=>{
+     if(check.checked)demoGrantedSceneIds.add(scene.id);else demoGrantedSceneIds.delete(scene.id);
+     renderVisorPreview();
+   });
+   label.append(check,node('span',group.name+' · '+scene.name));list.append(label);
+ }
+ const access=projectVisorAccess({productId:'simdron',groups:demoSimDronGroups,scenes:demoSimDronScenes,allowedSceneIds:[...demoGrantedSceneIds]});
+ const panels=el('visor-visible-panels');panels.replaceChildren();
+ const scenes=el('visor-visible-scenes');scenes.replaceChildren();
+ if(!access.visibleGroups.length){panels.append(node('p','Ningún panel visible.','subtle'));scenes.append(node('p','Ninguna escena habilitada.','subtle'));}
+ for(const group of access.visibleGroups){
+   const card=node('div','','visible-panel-card');
+   card.append(node('strong',group.name),node('small',group.scenes.length+' escena(s) habilitada(s)'));
+   panels.append(card);
+   for(const scene of group.scenes)scenes.append(node('div',group.name+' / '+scene.name,'visible-scene-card'));
+ }
+}
+const pinKeys=el('pin-keys');
+for(const digit of ['1','2','3','4','5','6','7','8','9','←','0','✓']){
+ const button=node('button',digit,'pin-key');button.type='button';
+ button.setAttribute('aria-label',digit==='←'?'Borrar último dígito':digit==='✓'?'Comprobar formato':'Dígito '+digit);
+ button.addEventListener('click',()=>{
+   const input=el('demo-pin');
+   if(digit==='←')input.value=input.value.slice(0,-1);
+   else if(digit==='✓'){
+     el('pin-feedback').textContent=isActivationCodeFormat(input.value)
+       ?'Formato válido: ocho dígitos. No se verificó ninguna licencia.'
+       :'Debe contener exactamente ocho dígitos.';
+     return;
+   }else if(input.value.length<8)input.value+=digit;
+   el('pin-feedback').textContent=input.value.length+' / 8 dígitos (solo demostración)';
+ });
+ pinKeys.append(button);
+}
+el('pin-clear').addEventListener('click',()=>{el('demo-pin').value='';el('pin-feedback').textContent='Sin código ingresado';});
+
 let selectedProductId='simdron';
 function renderProductCatalog(){
  const cards=el('product-cards'); cards.replaceChildren();
@@ -67,6 +117,7 @@ function renderProductCatalog(){
    item.append(node('strong',group.name),node('small',group.provisional?'Marcador provisional — requiere nombre e ID reales':'Tipo registrado'));
    groups.append(item);
  }
+ renderVisorPreview();
  const resources=el('product-resources');resources.replaceChildren();
  resources.append(node('p',product.id==='simdron'
    ? 'Escenas y modelos de drones pendientes de inventario. Las cantidades no están limitadas a seis ni a nueve.'
