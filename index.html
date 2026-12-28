@@ -45,6 +45,13 @@
       </div>
       <h3>Tipos de escenas</h3><div id="product-groups" class="catalog-groups"></div>
       <h3>Escenas y recursos</h3><div id="product-resources" class="catalog-resources"></div>
+      <div id="visor-preview" class="visor-preview hidden"><div class="surface-head"><div><span class="overline">SIMDRON · VISIBILIDAD</span><h3>Simulador de permisos por visor</h3></div><span class="subtle">Solo vista previa</span></div>
+      <p class="subtle">Elegí las escenas que tendría asignadas un visor. La vista resultante muestra únicamente los paneles con escenas permitidas.</p>
+      <div id="visor-grant-checklist" class="visor-grant-checklist"></div>
+      <div class="visor-simulated"><div><span class="overline">PANELES QUE VERÍA EL VISOR</span><div id="visor-visible-panels" class="visor-visible-panels"></div></div><div><span class="overline">ESCENAS DISPONIBLES</span><div id="visor-visible-scenes" class="visor-visible-scenes"></div></div></div>
+      <div class="pin-simulator"><div><span class="overline">ACTIVACIÓN DE OCHO DÍGITOS</span><h3>Teclado numérico</h3><p class="subtle">Muestra únicamente el comportamiento del teclado; no valida ni canjea licencias.</p></div>
+        <div class="pin-widget"><input id="demo-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{8}" aria-label="Código de ocho dígitos de demostración" placeholder="········" readonly><div id="pin-keys" class="pin-keys"></div><button id="pin-clear" type="button" class="quiet">Borrar todo</button><p id="pin-feedback" class="subtle" role="status" aria-live="polite">Sin código ingresado</p></div>
+      </div></div>
     </section>
   </div>
   <div id="view-types" class="view hidden">
@@ -61,7 +68,7 @@
   <div id="view-devices" class="view hidden"><div class="page-head"><div><span class="overline">HARDWARE / 03</span><h1>Dispositivos</h1><p>Visores, asignaciones y último contacto.</p></div><button class="secondary" disabled>+ Vincular dispositivo</button></div><section class="surface"><div id="devices-table"></div></section></div>
   <div id="view-imports" class="view hidden"><div class="page-head"><div><span class="overline">OPERACIONES / 04</span><h1>Importaciones CSV</h1><p>Validación local para preparar lotes de prueba sin modificar Firebase.</p></div></div><section class="surface import-panel"><div class="upload-icon">⇧</div><h3>Validar un archivo CSV</h3><p>Columnas: <code>clientId,seatLabel,fingerprintDigest,validUntil,permissions</code>. Se verifican campos obligatorios, fechas, formato de digest y duplicados internos. Esta prevalidación no sustituye la del servidor.</p><input type="file" id="csv-file" accept=".csv,text/csv" aria-label="Seleccionar archivo CSV"><button id="download-template" class="quiet">Descargar plantilla CSV ↓</button><div id="csv-result" aria-live="polite"></div></section></div>
   <div id="view-audit" class="view hidden"><div class="page-head"><div><span class="overline">SEGURIDAD / 05</span><h1>Auditoría</h1><p>Registro de operaciones administrativas verificadas por servidor.</p></div></div><section class="surface empty"><span class="empty-icon">≡</span><h3>Sin eventos de producción</h3><p>Cuando la API esté conectada, aquí se mostrarán eventos auditados por el servidor. No se generan eventos ficticios.</p></section></div>
-  <footer class="main-footer">VRLAB LICENSE MANAGER <span>BUILD 0.4.0 · FRONTEND PREVIEW · SIN DATOS PRODUCTIVOS</span></footer>
+  <footer class="main-footer">VRLAB LICENSE MANAGER <span>BUILD 0.5.0 · FRONTEND PREVIEW · SIN DATOS PRODUCTIVOS</span></footer>
  </main>
 </div>
 <script type="module" src="./app.js"></script>
