@@ -15,6 +15,7 @@
   <div class="sidebar-group"><span class="sidebar-label">PLATAFORMA</span>
    <button class="nav active" data-view="overview"><span class="nav-symbol">◫</span> Vista general</button>
    <button class="nav" data-view="licenses"><span class="nav-symbol">▤</span> Licencias</button>
+   <button class="nav" data-view="products"><span class="nav-symbol">◇</span> Aplicaciones</button>
    <button class="nav" data-view="types"><span class="nav-symbol">▦</span> Tipos de licencia</button>
    <button class="nav" data-view="clients"><span class="nav-symbol">◈</span> Clientes</button>
    <button class="nav" data-view="devices"><span class="nav-symbol">⌘</span> Dispositivos</button>
@@ -33,6 +34,19 @@
     <div class="two-col"><section class="surface"><div class="surface-head"><div><span class="overline">CONTROL DE PUESTOS</span><h3>Licencias recientes</h3></div><button class="text-link" data-open-view="licenses">Ver todas ↗</button></div><div id="overview-table"></div></section><section class="surface side-panel"><span class="overline">PLATAFORMA</span><h3>Estado del sistema</h3><div class="system-art" aria-hidden="true"><div class="mini-globe"></div></div><div class="system-row"><span>Autenticación Firebase</span><b class="good">● Activa</b></div><div class="system-row"><span>Roles administrativos</span><b class="good">● Verificados</b></div><div class="system-row"><span>API de licencias</span><b>○ Pendiente</b></div><div class="system-row"><span>Firestore</span><b>○ Sin conectar</b></div></section></div>
   </div>
   <div id="view-licenses" class="view hidden"><div class="page-head"><div><span class="overline">GESTIÓN / 01</span><h1>Licencias</h1><p>Buscar y revisar puestos, vencimientos y permisos.</p></div><button class="secondary" disabled title="Requiere API administrativa">+ Nueva licencia</button></div><section class="surface"><div class="toolbar"><label class="search-label" for="license-search">⌕ <input id="license-search" placeholder="Buscar cliente, puesto, visor…" autocomplete="off"></label><select id="license-status" aria-label="Filtrar por estado"><option value="all">Todos los estados</option><option value="Activa">Activas</option><option value="Por vencer">Por vencer</option><option value="Vencida">Vencidas</option><option value="Revocada">Revocadas</option></select></div><div id="licenses-table"></div><div class="table-foot" id="licenses-count"></div></section></div>
+  <div id="view-products" class="view hidden">
+    <div class="page-head"><div><span class="overline">CATÁLOGO DE PRODUCTOS / 01</span><h1>Aplicaciones VRLab</h1><p>Un sistema de licencias para múltiples aplicaciones, cada una con sus propias escenas y recursos.</p></div><button class="secondary" disabled title="Disponible tras conectar API segura">+ Registrar aplicación</button></div>
+    <div class="definition-notice">CATÁLOGO ESTRUCTURAL — No se han cargado identificadores reales de escenas o drones. Los grupos de SimDron son marcadores provisionales; no otorgan permisos.</div>
+    <div id="product-cards" class="product-cards"></div>
+    <section class="surface" style="margin-top:16px"><div class="surface-head"><div><span class="overline">ESTRUCTURA POR APLICACIÓN</span><h3 id="product-detail-title">Catálogo</h3></div><span class="subtle" id="product-detail-counter"></span></div>
+      <p id="product-detail-desc" class="subtle"></p>
+      <div class="product-summary">
+        <div><span>Tipos de escenas</span><strong id="count-groups">0</strong></div><div><span>Escenas catalogadas</span><strong id="count-scenes">0</strong></div><div><span>Modelos de drones</span><strong id="count-drones">0</strong></div>
+      </div>
+      <h3>Tipos de escenas</h3><div id="product-groups" class="catalog-groups"></div>
+      <h3>Escenas y recursos</h3><div id="product-resources" class="catalog-resources"></div>
+    </section>
+  </div>
   <div id="view-types" class="view hidden">
     <div class="page-head"><div><span class="overline">CATÁLOGO DE PERMISOS / 02</span><h1>Tipos de licencia</h1><p>Definí qué categorías y qué escenas concretas habilita cada modalidad.</p></div><button class="secondary" disabled title="Edición persistente disponible en una fase posterior">+ Nuevo tipo</button></div>
     <div class="definition-notice">MODELO DE DEMOSTRACIÓN — Los nombres, escenas y permisos de esta página son ficticios. Seleccionar una modalidad solo cambia la vista previa; no modifica Firebase ni habilita visores.</div>
@@ -47,7 +61,7 @@
   <div id="view-devices" class="view hidden"><div class="page-head"><div><span class="overline">HARDWARE / 03</span><h1>Dispositivos</h1><p>Visores, asignaciones y último contacto.</p></div><button class="secondary" disabled>+ Vincular dispositivo</button></div><section class="surface"><div id="devices-table"></div></section></div>
   <div id="view-imports" class="view hidden"><div class="page-head"><div><span class="overline">OPERACIONES / 04</span><h1>Importaciones CSV</h1><p>Validación local para preparar lotes de prueba sin modificar Firebase.</p></div></div><section class="surface import-panel"><div class="upload-icon">⇧</div><h3>Validar un archivo CSV</h3><p>Columnas: <code>clientId,seatLabel,fingerprintDigest,validUntil,permissions</code>. Se verifican campos obligatorios, fechas, formato de digest y duplicados internos. Esta prevalidación no sustituye la del servidor.</p><input type="file" id="csv-file" accept=".csv,text/csv" aria-label="Seleccionar archivo CSV"><button id="download-template" class="quiet">Descargar plantilla CSV ↓</button><div id="csv-result" aria-live="polite"></div></section></div>
   <div id="view-audit" class="view hidden"><div class="page-head"><div><span class="overline">SEGURIDAD / 05</span><h1>Auditoría</h1><p>Registro de operaciones administrativas verificadas por servidor.</p></div></div><section class="surface empty"><span class="empty-icon">≡</span><h3>Sin eventos de producción</h3><p>Cuando la API esté conectada, aquí se mostrarán eventos auditados por el servidor. No se generan eventos ficticios.</p></section></div>
-  <footer class="main-footer">VRLAB LICENSE MANAGER <span>BUILD 0.3.0 · FRONTEND PREVIEW · SIN DATOS PRODUCTIVOS</span></footer>
+  <footer class="main-footer">VRLAB LICENSE MANAGER <span>BUILD 0.4.0 · FRONTEND PREVIEW · SIN DATOS PRODUCTIVOS</span></footer>
  </main>
 </div>
 <script type="module" src="./app.js"></script>
