@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VRLab | Administración de licencias</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="panel">
+      <header class="brand"><span class="symbol">VR</span><div><strong>VRLab License Manager</strong><small>Consola administrativa · SIPRE</small></div></header>
+      <section id="setup" class="hidden"><p class="eyebrow">CONFIGURACIÓN PENDIENTE</p><h1>Conectar Firebase</h1><p>La consola todavía no está asociada a un proyecto Firebase. Copiá <code>firebase-config.example.js</code> como <code>firebase-config.js</code> y completá los datos públicos de tu aplicación web.</p><p class="hint">No agregues secretos ni claves de cuentas de servicio. Las operaciones administrativas requerirán una API de servidor con verificación de roles.</p></section>
+      <section id="login" class="hidden"><p class="eyebrow">ACCESO RESTRINGIDO</p><h1>Iniciar sesión</h1><p>Ingresá con la cuenta administrativa autorizada.</p><form id="login-form"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required><button id="login-button" type="submit">Ingresar</button></form><button id="reset" class="linkbutton" type="button">Restablecer contraseña</button><p id="login-error" role="status" aria-live="polite"></p></section>
+      <section id="dashboard" class="hidden"><p class="eyebrow">SESION AUTENTICADA</p><h1>Administración VRLab</h1><p>Identidad: <strong id="identity"></strong></p><div class="notice">El acceso fue verificado para mostrar este panel. Las licencias reales no están conectadas y ninguna operación está habilitada hasta implementar la API segura.</div><div class="tiles"><article><strong>Clientes</strong><span>Próximamente</span></article><article><strong>Licencias</strong><span>Próximamente</span></article><article><strong>Dispositivos</strong><span>Próximamente</span></article><article><strong>Auditoría</strong><span>Próximamente</span></article></div><button id="logout" type="button">Cerrar sesión</button></section>
+    </section>
+    <footer>VRLab · Desarrollo inicial — sin conexión a datos productivos</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
