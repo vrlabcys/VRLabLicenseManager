@@ -11,6 +11,7 @@ on:
       - 'tests/**'
       - 'package.json'
       - 'app.js'
+      - 'laboratorio/**'
       - 'index.html'
       - 'styles.css'
       - '.github/workflows/verify-permissions.yml'
@@ -24,6 +25,7 @@ on:
       - 'tests/**'
       - 'package.json'
       - 'app.js'
+      - 'laboratorio/**'
       - 'index.html'
       - 'styles.css'
 
@@ -39,6 +41,6 @@ jobs:
         with:
           node-version: '22'
       - name: Verificar sintaxis del frontend
-        run: node --check app.js && node --check license-definitions.js && node --check product-catalog.js && node --check visor-access.js && node --check activation-lifecycle.js
+        run: node --check app.js && node --check laboratorio/main.js && node --check laboratorio/engine.js && node --check license-definitions.js && node --check product-catalog.js && node --check visor-access.js && node --check activation-lifecycle.js
       - name: Verificar modelo de permisos
         run: npm test
