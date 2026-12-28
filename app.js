@@ -1,9 +1,10 @@
+import { sceneTypes, scenes, licenseTypes, isSceneEnabled, resolveSceneAccess } from './license-definitions.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
 const el = (id) => document.getElementById(id);
-const views = ['overview','licenses','clients','devices','imports','audit'];
-const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',clients:'CLIENTES',devices:'DISPOSITIVOS',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
+const views = ['overview','licenses','types','clients','devices','imports','audit'];
+const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',types:'TIPOS DE LICENCIA',clients:'CLIENTES',devices:'DISPOSITIVOS',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
 const hide = (id, flag) => el(id).classList.toggle('hidden', flag);
 const setError = (value) => { el('login-error').textContent=value; };
 let auth = null;
@@ -35,6 +36,52 @@ el('license-search').addEventListener('input',renderLicenses);el('license-status
 const clients=[...new Set(sample.map(x=>x.client))];
 clients.forEach(name=>{const items=sample.filter(x=>x.client===name);const c=node('article','','client-card');c.append(node('h3',name),node('p',items.length+' puestos de ejemplo'),node('small','Sin datos institucionales reales'));el('clients-list').append(c);});
 el('devices-table').append(makeTable([['Dispositivo','device'],['Puesto','label'],['Huella ficticia','digest'],['Último contacto','last'],['Estado','status']],sample));
+
+let selectedTypeId=licenseTypes[0].id;
+function renderTypeDefinitions(){
+  const typeCards=el('type-cards');typeCards.replaceChildren();
+  for(const type of licenseTypes){
+    const btn=node('button','','license-type-card'+(type.id===selectedTypeId?' selected':''));
+    btn.type='button';
+    btn.append(node('span','TIPO '+type.id.toUpperCase(),'overline'),
+      node('strong',type.name),node('small',type.description),
+      node('span','REV. '+type.revision,'type-revision'));
+    btn.addEventListener('click',()=>{selectedTypeId=type.id;renderTypeDefinitions();});
+    typeCards.append(btn);
+  }
+  const type=licenseTypes.find(x=>x.id===selectedTypeId);
+  el('type-detail-title').textContent=type.name+' / Permisos';
+  el('type-detail-description').textContent=type.description;
+  const detail=el('type-permission-detail');detail.replaceChildren();
+  detail.append(node('div','CATEGORÍAS DE ESCENAS','permissions-subtitle'));
+  for(const category of sceneTypes){
+    const allowed=type.grants.sceneTypeIds.includes(category.id);
+    const row=node('div','','permission-item');
+    row.append(node('span',category.name),node('span',allowed?'● Todas las escenas':'○ Por escena','permission-value'+(allowed?' enabled':'')));
+    detail.append(row);
+  }
+  detail.append(node('div','ESCENAS HABILITADAS INDIVIDUALMENTE','permissions-subtitle'));
+  const selected=scenes.filter(x=>type.grants.sceneIds.includes(x.id));
+  detail.append(node('div',selected.length?selected.map(x=>x.name).join(' · '):'Ninguna. Solo permisos por categoría.','permission-individual'));
+  const matrixRows=scenes.map(scene=>{
+    const t=sceneTypes.find(x=>x.id===scene.sceneTypeId);
+    const row={scene:scene.name,category:t?.name||scene.sceneTypeId};
+    for(const license of licenseTypes)row[license.id]=isSceneEnabled(license,scene)?'Sí':'No';
+    return row;
+  });
+  el('type-matrix').replaceChildren(makeTable([['Escena','scene'],['Categoría','category'],...licenseTypes.map(x=>[x.name,x.id])],matrixRows));
+  const selector=el('scene-check');
+  if(!selector.options.length){
+    for(const scene of scenes){const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name;selector.append(option);}
+  }
+  const allowed=resolveSceneAccess(type.id,selector.value);
+  const result=el('scene-check-result');
+  result.textContent=allowed?'✓ Habilitada por definición':'× No habilitada por definición';
+  result.className=allowed?'permission-result allowed':'permission-result denied';
+}
+el('scene-check').addEventListener('change',renderTypeDefinitions);
+renderTypeDefinitions();
+
 function openView(name){if(!views.includes(name))return;views.forEach(v=>hide('view-'+v,v!==name));document.querySelectorAll('.nav').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false');});el('breadcrumb-view').textContent=labels[name];window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.view)));
 document.querySelectorAll('[data-open-view]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.openView)));
