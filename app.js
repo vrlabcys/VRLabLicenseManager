@@ -1,10 +1,11 @@
+import { products, productCatalog } from './product-catalog.js';
 import { sceneTypes, scenes, licenseTypes, isSceneEnabled, resolveSceneAccess } from './license-definitions.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
 const el = (id) => document.getElementById(id);
-const views = ['overview','licenses','types','clients','devices','imports','audit'];
-const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',types:'TIPOS DE LICENCIA',clients:'CLIENTES',devices:'DISPOSITIVOS',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
+const views = ['overview','licenses','products','types','clients','devices','imports','audit'];
+const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',products:'APLICACIONES',types:'TIPOS DE LICENCIA',clients:'CLIENTES',devices:'DISPOSITIVOS',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
 const hide = (id, flag) => el(id).classList.toggle('hidden', flag);
 const setError = (value) => { el('login-error').textContent=value; };
 let auth = null;
@@ -36,6 +37,42 @@ el('license-search').addEventListener('input',renderLicenses);el('license-status
 const clients=[...new Set(sample.map(x=>x.client))];
 clients.forEach(name=>{const items=sample.filter(x=>x.client===name);const c=node('article','','client-card');c.append(node('h3',name),node('p',items.length+' puestos de ejemplo'),node('small','Sin datos institucionales reales'));el('clients-list').append(c);});
 el('devices-table').append(makeTable([['Dispositivo','device'],['Puesto','label'],['Huella ficticia','digest'],['Último contacto','last'],['Estado','status']],sample));
+
+
+let selectedProductId='simdron';
+function renderProductCatalog(){
+ const cards=el('product-cards'); cards.replaceChildren();
+ for(const product of products){
+   const active=product.id===selectedProductId;
+   const button=node('button','','product-card'+(active?' selected':''));
+   button.type='button';
+   button.append(node('span',product.id.toUpperCase(),'overline'),node('strong',product.name),node('small',product.kind),node('span','Ver catálogo ↗','product-card-link'));
+   button.addEventListener('click',()=>{selectedProductId=product.id;renderProductCatalog();});
+   cards.append(button);
+ }
+ const product=products.find(x=>x.id===selectedProductId);
+ const catalog=productCatalog[selectedProductId];
+ el('product-detail-title').textContent=product.name;
+ el('product-detail-counter').textContent='SIN CONEXIÓN A DATOS REALES';
+ el('product-detail-desc').textContent=product.id==='simdron'
+   ? 'Se informó una organización actual de 6 tipos de escenas, con múltiples escenas y modelos de drones. Los nombres e identificadores de esas escenas y modelos aún deben incorporarse desde Unity. La estructura admite ampliaciones sin límite fijo.'
+   : 'Producto registrado en el catálogo conceptual. Pendiente de inventario real de escenas, categorías y características licenciables.';
+ el('count-groups').textContent=String(catalog.sceneGroups.length);
+ el('count-scenes').textContent=String(catalog.scenes.length);
+ el('count-drones').textContent=String(catalog.droneModels.length);
+ const groups=el('product-groups');groups.replaceChildren();
+ if(!catalog.sceneGroups.length)groups.append(node('p','Todavía no se registraron tipos de escenas para este producto.','subtle'));
+ for(const group of catalog.sceneGroups){
+   const item=node('div','','catalog-group');
+   item.append(node('strong',group.name),node('small',group.provisional?'Marcador provisional — requiere nombre e ID reales':'Tipo registrado'));
+   groups.append(item);
+ }
+ const resources=el('product-resources');resources.replaceChildren();
+ resources.append(node('p',product.id==='simdron'
+   ? 'Escenas y modelos de drones pendientes de inventario. Las cantidades no están limitadas a seis ni a nueve.'
+   : 'Escenas y otros recursos pendientes de catalogar.','subtle'));
+}
+renderProductCatalog();
 
 let selectedTypeId=licenseTypes[0].id;
 function renderTypeDefinitions(){
