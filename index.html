@@ -19,6 +19,7 @@
    <button class="nav" data-view="types"><span class="nav-symbol">▦</span> Tipos de licencia</button>
    <button class="nav" data-view="clients"><span class="nav-symbol">◈</span> Clientes</button>
    <button class="nav" data-view="devices"><span class="nav-symbol">⌘</span> Dispositivos</button>
+   <button class="nav" data-view="requests"><span class="nav-symbol">◌</span> Solicitudes <span class="nav-count">4</span></button>
    <button class="nav" data-view="imports"><span class="nav-symbol">⇧</span> Importaciones</button>
    <button class="nav" data-view="audit"><span class="nav-symbol">≡</span> Auditoría</button>
   </div>
@@ -66,9 +67,16 @@
   </div>
   <div id="view-clients" class="view hidden"><div class="page-head"><div><span class="overline">ORGANIZACIONES / 02</span><h1>Clientes</h1><p>Instituciones y organizaciones con puestos asignados.</p></div><button class="secondary" disabled>+ Nuevo cliente</button></div><section class="surface"><div id="clients-list" class="client-grid"></div></section></div>
   <div id="view-devices" class="view hidden"><div class="page-head"><div><span class="overline">HARDWARE / 03</span><h1>Dispositivos</h1><p>Visores, asignaciones y último contacto.</p></div><button class="secondary" disabled>+ Vincular dispositivo</button></div><section class="surface"><div id="devices-table"></div></section></div>
+  <div id="view-requests" class="view hidden">
+    <div class="page-head"><div><span class="overline">ALTA AUTOMÁTICA / 06</span><h1>Solicitudes de activación</h1><p>Visores que ejecutan una aplicación VRLab y solicitan vinculación institucional.</p></div><button class="secondary" disabled title="No existe API de registro desplegada">Actualizar desde API</button></div>
+    <div class="definition-notice">Bandeja demostrativa: cuatro solicitudes y clientes de ejemplo, sin conexión a Firebase. El visor no se identifica como perteneciente a una institución por el fingerprint; la asignación debe confirmarse.</div>
+    <div class="metrics request-metrics"><article class="metric"><span>Pendientes</span><strong>4</strong><small>Registros simulados</small></article><article class="metric"><span>SiPRE</span><strong>4</strong><small>Producto informado</small></article><article class="metric"><span>Sin cliente</span><strong>4</strong><small>No asignadas</small></article><article class="metric"><span>Disponibles para activar</span><strong>0</strong><small>Backend pendiente</small></article></div>
+    <section class="surface" style="margin-top:15px"><div class="surface-head"><div><span class="overline">BANDEJA DE ENTRADA</span><h3>Visores pendientes</h3></div><span class="subtle">Datos exclusivamente ficticios</span></div><div id="requests-table"></div></section>
+    <section class="surface" style="margin-top:15px"><span class="overline">PROCESO DE ASIGNACIÓN</span><h3>Asociar solicitudes a una institución</h3><p class="subtle">Después de identificar el pedido comercial o verificar el código de solicitud mostrado en el Quest, el administrador podrá elegir cliente, puesto y definición de licencia. La asignación debe realizarse en una transacción segura del servidor.</p><div class="request-flow"><span>Solicitud del visor</span><b>→</b><span>Validar institución</span><b>→</b><span>Asignar puesto</span><b>→</b><span>PIN de 8 dígitos</span><b>→</b><span>Lease firmado</span></div><button class="secondary" disabled title="Acción reservada para la API administrativa">Asignar licencia</button></section>
+  </div>
   <div id="view-imports" class="view hidden"><div class="page-head"><div><span class="overline">OPERACIONES / 04</span><h1>Importaciones CSV</h1><p>Validación local para preparar lotes de prueba sin modificar Firebase.</p></div></div><section class="surface import-panel"><div class="upload-icon">⇧</div><h3>Validar un archivo CSV</h3><p>Columnas: <code>clientId,seatLabel,fingerprintDigest,validUntil,permissions</code>. Se verifican campos obligatorios, fechas, formato de digest y duplicados internos. Esta prevalidación no sustituye la del servidor.</p><input type="file" id="csv-file" accept=".csv,text/csv" aria-label="Seleccionar archivo CSV"><button id="download-template" class="quiet">Descargar plantilla CSV ↓</button><div id="csv-result" aria-live="polite"></div></section></div>
   <div id="view-audit" class="view hidden"><div class="page-head"><div><span class="overline">SEGURIDAD / 05</span><h1>Auditoría</h1><p>Registro de operaciones administrativas verificadas por servidor.</p></div></div><section class="surface empty"><span class="empty-icon">≡</span><h3>Sin eventos de producción</h3><p>Cuando la API esté conectada, aquí se mostrarán eventos auditados por el servidor. No se generan eventos ficticios.</p></section></div>
-  <footer class="main-footer">VRLAB LICENSE MANAGER <span>BUILD 0.5.0 · FRONTEND PREVIEW · SIN DATOS PRODUCTIVOS</span></footer>
+  <footer class="main-footer">VRLAB LICENSE MANAGER <span>BUILD 0.6.0 · FRONTEND PREVIEW · SIN DATOS PRODUCTIVOS</span></footer>
  </main>
 </div>
 <script type="module" src="./app.js"></script>
