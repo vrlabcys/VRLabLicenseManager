@@ -4,12 +4,14 @@ on:
   push:
     paths:
       - 'license-definitions.js'
+      - 'product-catalog.js'
       - 'tests/**'
       - 'package.json'
       - '.github/workflows/verify-permissions.yml'
   pull_request:
     paths:
       - 'license-definitions.js'
+      - 'product-catalog.js'
       - 'tests/**'
       - 'package.json'
 
