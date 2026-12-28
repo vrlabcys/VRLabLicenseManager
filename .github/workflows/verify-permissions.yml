@@ -9,6 +9,9 @@ on:
       - 'activation-lifecycle.js'
       - 'tests/**'
       - 'package.json'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
       - '.github/workflows/verify-permissions.yml'
   pull_request:
     paths:
@@ -18,6 +21,9 @@ on:
       - 'activation-lifecycle.js'
       - 'tests/**'
       - 'package.json'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
 
 permissions:
   contents: read
@@ -30,5 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verificar sintaxis del frontend
+        run: node --check app.js && node --check license-definitions.js && node --check product-catalog.js && node --check visor-access.js && node --check activation-lifecycle.js
       - name: Verificar modelo de permisos
         run: npm test
