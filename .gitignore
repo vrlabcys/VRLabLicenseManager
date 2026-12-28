@@ -1,5 +1,4 @@
 # Configuración específica del entorno de pruebas
-firebase-config.js
 .env
 .env.*
 !.env.example
