@@ -2,7 +2,7 @@
 
 Consola web administrativa para el licenciamiento institucional de **SIPRE** y otros productos VRLab.
 
-## Estado actual — frontend v0.3 (previsualización)
+## Estado actual — frontend v0.5 (previsualización)
 
 - [Consola web en GitHub Pages](https://vrlabcys.github.io/VRLabLicenseManager/)
 - Inicio de sesión por Firebase Authentication (email/contraseña).
@@ -10,6 +10,8 @@ Consola web administrativa para el licenciamiento institucional de **SIPRE** y o
 - Panel rediseñado con referencia estética aportada por el titular del proyecto: superficies translúcidas, paneles amplios, acentos metálicos.
 - Navegación: Vista general, Licencias, **Tipos de licencia**, Clientes, Dispositivos, Importaciones, Auditoría.
 - Catálogo ilustrativo de escenas, categorías y modalidades de licencia: permisos por definición, tabla comparativa, simulador de acceso y precedencia de exclusiones (todo ficticio).
+- Catálogo multiaplicación (SimDron, SiPRE, Asiste, SafeVR y PracticoVR). SimDron incluye cinco nombres de paneles informados y uno pendiente.
+- Simulador de **paneles visibles solamente si hay escenas autorizadas**, y teclado numérico de **8 dígitos**, ambos sin conexión con licencias reales.
 - Búsqueda y filtros sobre **registros ficticios integrados únicamente para previsualizar**.
 - Prevalidación local de CSV y descarga de plantilla; **no se importan filas a Firebase ni se emiten licencias**.
 
@@ -27,6 +29,8 @@ Se conserva como objetivo técnico del traspaso SIPRE un **backend administrativ
 - `firebase-config.js`: datos **públicos** de configuración Firebase Web; no es una credencial de servicio.
 - `docs/PRIMER_ADMIN.md`: bootstrap manual del primer usuario administrador.
 - `scripts/grant-admin.mjs`: script de una sola operación de claim administrativo.
+- `visor-access.js`: demostración pura de paneles visibles por escena y validación de formato de PIN.
+- `docs/SIMDRON_PANELES_PIN.md`: contrato de presentación de paneles y seguridad de PIN.
 - `license-definitions.js`: definiciones ficticias y función de evaluación, exclusivamente como referencia pública del frontend.
 - `docs/PERMISOS_ESCENAS.md`: modelo propuesto para plantillas y revisiones de derechos por escenas.
 - `tests/license-definitions.test.mjs`: pruebas unitarias del resolvedor de demostración.
