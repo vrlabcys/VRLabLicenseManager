@@ -49,3 +49,26 @@
 .catalog-group small{font-size:10px;color:#879fba;margin-top:8px;line-height:1.5}
 .catalog-resources{border-top:1px solid #ffffff1a;padding:12px 0}
 @media(max-width:480px){.product-summary{grid-template-columns:1fr}}
+
+/* Visibilidad de paneles y teclado de activación: simulación visual sin backend */
+.visor-preview{padding-top:26px;margin-top:24px;border-top:1px solid #ffffff1f}
+.visor-grant-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:18px 0 23px}
+.visor-scene-option{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:11px;border:1px solid #ffffff25;background:#ffffff08;color:#c8d5e3;font-size:11px;cursor:pointer}
+.visor-scene-option input{accent-color:#91b8e0;width:17px;height:17px}
+.visor-simulated{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#080f1c55;border:1px solid #ffffff20;padding:18px;border-radius:15px}
+.visor-visible-panels,.visor-visible-scenes{display:grid;gap:8px;margin-top:12px}
+.visible-panel-card,.visible-scene-card{border:1px solid #ffffff22;border-radius:12px;background:#ffffff10;padding:12px}
+.visible-panel-card strong,.visible-panel-card small{display:block}
+.visible-panel-card strong{font-family:'Space Grotesk',sans-serif;font-size:16px}
+.visible-panel-card small{font-size:10px;color:#98adc3;margin-top:4px}
+.visible-scene-card{font-size:11px;color:#cbd9e8}
+.pin-simulator{display:grid;grid-template-columns:1fr auto;gap:24px;margin-top:27px;border-top:1px solid #ffffff1c;padding-top:25px}
+.pin-widget{width:210px}
+.pin-widget input{width:100%;border:1px solid #ffffff35;background:#101c2b;color:#eef3fa;border-radius:11px;font:600 25px 'Space Grotesk',sans-serif;text-align:center;letter-spacing:7px;padding:12px}
+.pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.pin-key{border:1px solid #ffffff26;background:#ffffff12;color:white;border-radius:10px;padding:12px 0;font-size:18px}
+.pin-key:hover{background:#ffffff25}
+.pin-widget .quiet{padding:10px 0}
+.pin-widget p{line-height:1.5;font-size:10px}
+@media(max-width:960px){.pin-simulator{grid-template-columns:1fr}.pin-widget{width:min(100%,280px)}}
+@media(max-width:630px){.visor-simulated{grid-template-columns:1fr}}
