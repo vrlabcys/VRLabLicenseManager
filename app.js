@@ -5,8 +5,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
 import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
 const el = (id) => document.getElementById(id);
-const views = ['overview','licenses','products','types','clients','devices','imports','audit'];
-const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',products:'APLICACIONES',types:'TIPOS DE LICENCIA',clients:'CLIENTES',devices:'DISPOSITIVOS',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
+const views = ['overview','licenses','products','types','clients','devices','requests','imports','audit'];
+const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',products:'APLICACIONES',types:'TIPOS DE LICENCIA',clients:'CLIENTES',devices:'DISPOSITIVOS',requests:'SOLICITUDES',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
 const hide = (id, flag) => el(id).classList.toggle('hidden', flag);
 const setError = (value) => { el('login-error').textContent=value; };
 let auth = null;
@@ -33,6 +33,22 @@ function makeTable(columns,rows){const container=node('div','','table-scroll');c
 const cols=[['Puesto','label'],['Cliente','client'],['Visor','device'],['Estado','status'],['Vencimiento','valid']];
 el('overview-table').replaceChildren(makeTable(cols,sample.slice(0,4)));
 el('metric-all').textContent=sample.length;el('metric-active').textContent=sample.filter(x=>x.status==='Activa').length;el('metric-soon').textContent=sample.filter(x=>x.status==='Por vencer').length;el('metric-revoked').textContent=sample.filter(x=>x.status==='Revocada').length;
+
+// Bandeja simulada: jamás contiene huellas verdaderas ni credenciales.
+// La asociación y la emisión de PIN estarán exclusivamente en backend.
+const enrollmentSamples=Array.from({length:4},(_,i)=>({
+  request:'SIM-REQ-'+String(i+1).padStart(3,'0'),
+  product:'SiPRE',
+  device:'Quest '+(i%2===0?'3':'3S'),
+  deviceHint:'demo-****-'+String(201+i),
+  client:'Sin asignar',
+  state:'Pendiente'
+}));
+el('requests-table').replaceChildren(makeTable([
+  ['Solicitud','request'],['Producto','product'],['Dispositivo','device'],
+  ['Referencia abreviada','deviceHint'],['Institución','client'],['Estado','state']
+],enrollmentSamples));
+
 function renderLicenses(){const query=el('license-search').value.trim().toLocaleLowerCase('es');const status=el('license-status').value;const rows=sample.filter(x=>(status==='all'||x.status===status)&&[x.client,x.label,x.device,x.digest].join(' ').toLocaleLowerCase('es').includes(query));el('licenses-table').replaceChildren(makeTable([...cols,['Permisos','permissions']],rows));el('licenses-count').textContent=rows.length+' de '+sample.length+' registros ficticios';}
 el('license-search').addEventListener('input',renderLicenses);el('license-status').addEventListener('change',renderLicenses);renderLicenses();
 const clients=[...new Set(sample.map(x=>x.client))];
