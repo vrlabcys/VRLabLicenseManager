@@ -2,7 +2,7 @@
 
 Consola web administrativa para el licenciamiento institucional de **SIPRE** y otros productos VRLab.
 
-## Estado actual — frontend v0.5 (previsualización)
+## Estado actual — frontend v0.6 (previsualización)
 
 - [Consola web en GitHub Pages](https://vrlabcys.github.io/VRLabLicenseManager/)
 - Inicio de sesión por Firebase Authentication (email/contraseña).
@@ -44,3 +44,7 @@ Se conserva como objetivo técnico del traspaso SIPRE un **backend administrativ
 3. Pruebas de acceso denegado, concurrencia y auditoría.
 4. Integrar dos Quest de prueba **después** de inspeccionar el esquema legacy vigente y con autorización.
 5. Aprobar explícitamente cualquier paso de despliegue, facturación, datos reales o edición de scripts Unity.
+
+## Registro automático de dispositivos (v0.6, maqueta)
+
+Se incorporó una bandeja **Solicitudes** con cuatro visores ficticios de SiPRE sin asignación. La vista representa un futuro registro inicial autónomo desde Quest, verificación de institución por pedido/código de solicitud, asignación de puesto y emisión de PIN de 8 dígitos. No hay conexión de registros reales ni se capturan fingerprints todavía. Consulta [diseño de autoenrolamiento](docs/AUTOENROLAMIENTO_VISOR.md).
