@@ -124,3 +124,7 @@
   .silver-ring{transform:rotate(-17deg)!important}
   .art-stamp{transform:none!important}
 }
+
+/* Acceso al laboratorio de clientes */
+.hero-lab-link{display:inline-block;color:#18334f;margin:18px 0 0 16px;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:480px){.hero-lab-link{display:block;margin:14px 0 0}}
