@@ -48,3 +48,7 @@ Se conserva como objetivo técnico del traspaso SIPRE un **backend administrativ
 ## Registro automático de dispositivos (v0.6, maqueta)
 
 Se incorporó una bandeja **Solicitudes** con cuatro visores ficticios de SiPRE sin asignación. La vista representa un futuro registro inicial autónomo desde Quest, verificación de institución por pedido/código de solicitud, asignación de puesto y emisión de PIN de 8 dígitos. No hay conexión de registros reales ni se capturan fingerprints todavía. Consulta [diseño de autoenrolamiento](docs/AUTOENROLAMIENTO_VISOR.md).
+
+## Migración de clientes existentes (sin pérdida de activación)
+
+Se analizó localmente el traspaso de fuentes Unity y el TXT de producción proporcionados por el titular. **Los códigos, fingerprints, sal y archivos sensibles NO se subieron a GitHub**. El [plan de migración legacy de SimDron](docs/PLAN_MIGRACION_LEGACY_SIMDRON.md) documenta preservación de PlayerPrefs, indices de 29 zonas, siete familias de drones, fechas inclusivas, paneles y fases de corte. El modelo de decisión aislado para ensayos está en `legacy-migration-policy.js` y tiene pruebas automáticas. No se ha modificado ningún proyecto Unity ni conectado datos productivos a Firebase.
