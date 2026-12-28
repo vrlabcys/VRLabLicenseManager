@@ -1,42 +1,44 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
-const $ = (id) => document.getElementById(id);
-const show = (id) => { for (const panel of ['setup','login','dashboard']) $(panel).classList.toggle('hidden', panel !== id); };
-const error = (message) => { $('login-error').textContent = message; };
-let auth;
+const el = (id) => document.getElementById(id);
+const views = ['overview','licenses','clients','devices','imports','audit'];
+const labels = {overview:'VISTA GENERAL', licenses:'LICENCIAS',clients:'CLIENTES',devices:'DISPOSITIVOS',imports:'IMPORTACIONES',audit:'AUDITORÍA'};
+const hide = (id, flag) => el(id).classList.toggle('hidden', flag);
+const setError = (value) => { el('login-error').textContent=value; };
+let auth = null;
 try {
-  const { firebaseConfig } = await import('./firebase-config.js');
-  if (!firebaseConfig?.projectId || !firebaseConfig?.appId || !firebaseConfig?.apiKey) throw new Error('incomplete configuration');
-  auth = getAuth(initializeApp(firebaseConfig));
-} catch { show('setup'); }
-if (auth) {
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) { show('login'); return; }
-    try {
-      const token = await user.getIdTokenResult(true);
-      // UI-only gate. Every real admin API call MUST verify token + roles server-side.
-      if (token.claims.admin !== true) {
-        await signOut(auth); show('login');
-        error('Esta cuenta no tiene permisos administrativos.');
-        return;
-      }
-      $('identity').textContent = user.email || 'Cuenta autorizada';
-      show('dashboard');
-    } catch { show('login'); error('No se pudo verificar el acceso.'); }
-  });
-  $('login-form').addEventListener('submit', async (event) => {
-    event.preventDefault(); error('');
-    $('login-button').disabled = true;
-    try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value); $('password').value = ''; }
-    catch { error('No se pudo iniciar sesión. Revisá tus credenciales.'); }
-    finally { $('login-button').disabled = false; }
-  });
-  $('reset').addEventListener('click', async () => {
-    const email = $('email').value.trim();
-    if (!email) { error('Ingresá primero tu correo.'); return; }
-    try { await sendPasswordResetEmail(auth, email); error('Si la cuenta existe, recibirás un correo de restablecimiento.'); }
-    catch { error('No se pudo procesar la solicitud.'); }
-  });
-  $('logout').addEventListener('click', () => signOut(auth));
-}
+ const {firebaseConfig} = await import('./firebase-config.js');
+ if (!firebaseConfig?.projectId || !firebaseConfig?.appId || !firebaseConfig?.apiKey) throw new Error('Config missing');
+ auth=getAuth(initializeApp(firebaseConfig));
+} catch { hide('checking',true);hide('setup',false); }
+
+const today=new Date();
+el('date-label').textContent=new Intl.DateTimeFormat('es-AR',{day:'2-digit',month:'short',year:'numeric'}).format(today);
+
+// Todos los registros son ficticios. Nunca cargar datos productivos desde el navegador sin API segura.
+const sample=[
+ {client:'Institución Alfa',clientId:'ALFA',label:'SIPRE / A-001',device:'Quest 3',digest:'DEMO-A001',status:'Activa',valid:'2027-09-30',permissions:'SIPRE',last:'2026-12-27'},
+ {client:'Institución Alfa',clientId:'ALFA',label:'SIPRE / A-002',device:'Quest 3S',digest:'DEMO-A002',status:'Por vencer',valid:'2027-01-12',permissions:'SIPRE',last:'2026-12-25'},
+ {client:'Centro Beta',clientId:'BETA',label:'SIPRE / B-014',device:'Quest 3',digest:'DEMO-B014',status:'Activa',valid:'2027-06-10',permissions:'SIPRE',last:'2026-12-24'},
+ {client:'Centro Beta',clientId:'BETA',label:'SIPRE / B-015',device:'Sin asignar',digest:'—',status:'Revocada',valid:'2026-10-01',permissions:'—',last:'2026-10-01'},
+ {client:'Unidad Gamma',clientId:'GAMMA',label:'SIPRE / G-003',device:'Quest 3S',digest:'DEMO-G003',status:'Vencida',valid:'2026-11-30',permissions:'SIPRE',last:'2026-11-29'},
+ {client:'Unidad Gamma',clientId:'GAMMA',label:'SIPRE / G-004',device:'Quest 3',digest:'DEMO-G004',status:'Activa',valid:'2027-12-01',permissions:'SIPRE',last:'2026-12-26'}
+];
+function node(tag,text,className){const n=document.createElement(tag);n.textContent=String(text??'');if(className)n.className=className;return n;}
+function makeTable(columns,rows){const container=node('div','','table-scroll');const table=document.createElement('table');table.className='data-table';const thead=document.createElement('thead');const tr=document.createElement('tr');columns.forEach(([title])=>tr.append(node('th',title)));thead.append(tr);table.append(thead);const body=document.createElement('tbody');rows.forEach(row=>{const line=document.createElement('tr');columns.forEach(([,key])=>{const cell=document.createElement('td');if(key==='status')cell.append(node('span',row[key],'tag '+row[key].replaceAll(' ','-')));else if(key==='label')cell.append(node('strong',row[key]));else cell.append(node('span',row[key]));line.append(cell);});body.append(line)});if(!rows.length){const tr=document.createElement('tr');const td=node('td','No se encontraron registros de ejemplo.');td.colSpan=columns.length;tr.append(td);body.append(tr);}table.append(body);container.append(table);return container;}
+const cols=[['Puesto','label'],['Cliente','client'],['Visor','device'],['Estado','status'],['Vencimiento','valid']];
+el('overview-table').replaceChildren(makeTable(cols,sample.slice(0,4)));
+el('metric-all').textContent=sample.length;el('metric-active').textContent=sample.filter(x=>x.status==='Activa').length;el('metric-soon').textContent=sample.filter(x=>x.status==='Por vencer').length;el('metric-revoked').textContent=sample.filter(x=>x.status==='Revocada').length;
+function renderLicenses(){const query=el('license-search').value.trim().toLocaleLowerCase('es');const status=el('license-status').value;const rows=sample.filter(x=>(status==='all'||x.status===status)&&[x.client,x.label,x.device,x.digest].join(' ').toLocaleLowerCase('es').includes(query));el('licenses-table').replaceChildren(makeTable([...cols,['Permisos','permissions']],rows));el('licenses-count').textContent=rows.length+' de '+sample.length+' registros ficticios';}
+el('license-search').addEventListener('input',renderLicenses);el('license-status').addEventListener('change',renderLicenses);renderLicenses();
+const clients=[...new Set(sample.map(x=>x.client))];
+clients.forEach(name=>{const items=sample.filter(x=>x.client===name);const c=node('article','','client-card');c.append(node('h3',name),node('p',items.length+' puestos de ejemplo'),node('small','Sin datos institucionales reales'));el('clients-list').append(c);});
+el('devices-table').append(makeTable([['Dispositivo','device'],['Puesto','label'],['Huella ficticia','digest'],['Último contacto','last'],['Estado','status']],sample));
+function openView(name){if(!views.includes(name))return;views.forEach(v=>hide('view-'+v,v!==name));document.querySelectorAll('.nav').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false');});el('breadcrumb-view').textContent=labels[name];window.scrollTo({top:0,behavior:'instant'});}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.view)));
+document.querySelectorAll('[data-open-view]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.openView)));
+function parseCsv(source){const lines=source.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];const split=line=>{const output=[];let cur='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){cur+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){output.push(cur.trim());cur='';}else cur+=c;}output.push(cur.trim());return output;};const header=split(lines.shift());const required=['clientId','seatLabel','fingerprintDigest','validUntil','permissions'];if(header.length!==required.length||required.some((c,i)=>header[i]!==c))throw Error('Encabezados incorrectos. Usá la plantilla descargable.');if(lines.length>1000)throw Error('Máximo 1000 filas por archivo en esta vista previa.');const seen=new Set();return lines.map((line,i)=>{const cells=split(line),problems=[];if(cells.length!==5)problems.push('Cantidad de columnas');const [clientId,seatLabel,digest,date,perms]=cells;if(!clientId||!seatLabel||!digest||!date||!perms)problems.push('Campo obligatorio vacío');if(digest&&!/^[A-Za-z0-9_-]{8,128}$/.test(digest))problems.push('Digest de prueba inválido');if(digest&&seen.has(digest))problems.push('Digest duplicado en lote');if(digest)seen.add(digest);const d=new Date(date+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==date)problems.push('Fecha ISO inválida');return {line:i+2,clientId,seatLabel,digest,date,perms,status:problems.length?'Rechazada':'Válida',reason:problems.join('; ')||'Formato correcto'};});}
+el('download-template').addEventListener('click',()=>{const content='clientId,seatLabel,fingerprintDigest,validUntil,permissions\nDEMO,SIPRE-001,DEMO_TEST_123456,2027-12-31,SIPRE\n';const blob=new Blob([content],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vrlab-plantilla-demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+el('csv-file').addEventListener('change',async()=>{const target=el('csv-result');target.replaceChildren();const file=el('csv-file').files?.[0];if(!file)return;if(file.size>1024*1024){target.append(node('p','Máximo 1 MB.'));return;}try{const rows=parseCsv(await file.text());const valid=rows.filter(x=>x.status==='Válida').length;const rejected=rows.length-valid;target.append(node('div',valid+' válidas · '+rejected+' rechazadas · SIN IMPORTAR DATOS','csv-summary'));target.append(makeTable([['Fila','line'],['Cliente','clientId'],['Puesto','seatLabel'],['Estado','status'],['Observaciones','reason']],rows));}catch(err){target.append(node('p',err.message));}});
+if(auth){onAuthStateChanged(auth,async(user)=>{if(!user){hide('workspace',true);hide('auth-wrap',false);hide('checking',true);hide('setup',true);hide('login',false);return;}try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true){await signOut(auth);setError('Esta cuenta no tiene el rol administrador.');return;}el('identity').textContent=user.email||'Cuenta autorizada';hide('auth-wrap',true);hide('workspace',false);}catch{await signOut(auth);setError('No se pudo verificar el acceso.');}});el('login-form').addEventListener('submit',async(event)=>{event.preventDefault();setError('');el('login-button').disabled=true;try{await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value);el('password').value='';}catch{setError('No se pudo iniciar sesión. Revisá tus credenciales.');}finally{el('login-button').disabled=false;}});el('reset').addEventListener('click',async()=>{const email=el('email').value.trim();if(!email){setError('Ingresá tu correo primero.');return;}try{await sendPasswordResetEmail(auth,email);setError('Si existe la cuenta, recibirás instrucciones por correo.');}catch{setError('No se pudo procesar la solicitud.');}});el('logout').addEventListener('click',()=>signOut(auth));}
