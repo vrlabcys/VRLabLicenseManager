@@ -79,3 +79,48 @@
 .request-flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 23px}
 .request-flow span{border:1px solid #ffffff26;background:#ffffff0b;color:#c7d7e8;font-size:11px;padding:12px;border-radius:11px}
 .request-flow b{color:#91a9c4}
+
+/* v0.7 — hover cinético en el objeto metálico, sin dependencias React */
+.hero{isolation:isolate;perspective:950px}
+.hero-art{--pointer-x:0;--pointer-y:0;--glow-x:50%;--glow-y:50%;transform-style:preserve-3d}
+.hero-art::before{content:"";position:absolute;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle at var(--glow-x) var(--glow-y),#fff9,transparent 58%);filter:blur(22px);opacity:.6;transition:opacity .35s;pointer-events:none}
+.silver-ring{will-change:transform;transform:translate3d(calc(var(--pointer-x)*13px),calc(var(--pointer-y)*13px),16px) rotate(calc(-17deg + var(--pointer-x)*7deg)) rotateX(calc(var(--pointer-y)*-11deg)) rotateY(calc(var(--pointer-x)*12deg));transition:transform .38s cubic-bezier(.22,.8,.25,1),box-shadow .45s;position:relative}
+.core-ball{will-change:transform;transform:translate3d(calc(var(--pointer-x)*-14px),calc(var(--pointer-y)*-14px),18px) scale(1);transition:transform .44s cubic-bezier(.22,.8,.25,1),box-shadow .44s}
+.hero:hover .core-ball{transform:translate3d(calc(var(--pointer-x)*-14px),calc(var(--pointer-y)*-14px),24px) scale(1.08);box-shadow:20px 18px 38px #2b3b5377, -7px -7px 23px #fff9}
+.hero:hover .silver-ring{box-shadow:inset 18px 20px 20px #8c98a9,inset -15px -10px 20px #fff,28px 25px 40px #3d506c75,-11px -11px 24px #fff}
+.art-stamp{transition:transform .45s;transform:translate3d(calc(var(--pointer-x)*-4px),calc(var(--pointer-y)*-4px),0)}
+/* Barra lateral compacta. Scroll del menú independiente y cierre siempre accesible. */
+.sidebar{padding:17px 11px;min-height:0;overflow:hidden;gap:10px}
+.sidebar .brand{padding:0 8px 12px;flex-shrink:0;border-bottom:1px solid #ffffff16}
+.sidebar .brand-icon{width:37px;height:37px;border-radius:10px;font-size:16px}
+.sidebar .brand b{font-size:18px}
+.sidebar .brand small{font-size:8px;letter-spacing:1.6px}
+.sidebar-group{margin-top:6px;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#52678355 transparent;padding-right:3px}
+.sidebar-label{margin:6px 11px 10px}
+.sidebar .nav{min-height:37px;padding:8px 11px;margin-bottom:2px;font-size:12px;border-radius:9px;gap:9px}
+.sidebar .nav-symbol{font-size:17px;width:19px;flex-shrink:0}
+.sidebar-bottom{flex-shrink:0;margin-top:0;padding-top:8px;border-top:1px solid #ffffff1a}
+.sidebar .env{padding:6px 3px 9px;border-bottom:0;font-size:8px}
+.sidebar .account{padding:8px 0}
+.sidebar .account strong{font-size:10px}
+.sidebar .account small{margin-top:2px}
+.sidebar .avatar{width:29px;height:29px;flex-shrink:0}
+.sidebar .logout{padding:9px 10px;font-size:11px}
+@media(max-height:650px) and (min-width:761px){.sidebar{padding-top:10px;padding-bottom:10px;gap:5px}.sidebar .brand{padding-bottom:7px}.sidebar .nav{min-height:33px;padding:6px 10px}.sidebar .account{padding:5px 0}.sidebar .env{display:none}}
+@media(max-width:760px){
+  .sidebar{position:relative;height:auto;max-height:none;overflow:visible;gap:7px;padding:12px 13px}
+  .sidebar .brand{padding:0 6px 8px}
+  .sidebar-group{display:flex;flex:initial;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding-bottom:6px;margin-top:2px}
+  .sidebar .nav{min-width:max-content;width:auto;min-height:34px;padding:8px 10px;margin-bottom:0}
+  .sidebar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
+  .sidebar .env{display:none}
+  .sidebar .account{padding:0;min-width:0}
+  .sidebar .logout{width:auto;white-space:nowrap}
+}
+@media(max-width:1150px){.hero-art{--pointer-x:0;--pointer-y:0}}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){
+  .silver-ring,.core-ball,.art-stamp{will-change:auto!important;transition:none!important}
+  .hero:hover .core-ball{transform:none;box-shadow:13px 16px 25px #58657566}
+  .silver-ring{transform:rotate(-17deg)!important}
+  .art-stamp{transform:none!important}
+}
