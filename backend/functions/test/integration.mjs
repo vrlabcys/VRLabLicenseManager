@@ -83,7 +83,7 @@ for(let i=0;i<5;i++){
  assert.match(result.pollToken,/^[a-f0-9]{64}$/);
  const again=await must(200,'/v1/lab/enroll',{body:{productId:'simdron-lab',installationId:id,appVersion:'test-integration-1'}});
  assert.equal(again.requestId,result.requestId);
- pending.push(result);
+ pending.push({...result,installationId:id});
 }
 log('Cinco instalaciones distintas registradas; reintentos idempotentes');
 await must(400,'/v1/lab/enroll',{body:{productId:'sipre',installationId:randomBytes(20).toString('hex'),appVersion:'test'}});
