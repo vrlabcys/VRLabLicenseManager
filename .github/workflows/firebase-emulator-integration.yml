@@ -33,7 +33,7 @@ jobs:
       - name: Instalar CLI Firebase
         run: npm install -g firebase-tools --no-audit --no-fund
       - name: Crear secreto temporal local
-        run: node -e "const fs=require('fs');const crypto=require('crypto');fs.writeFileSync('backend/functions/.env.local','LAB_HMAC_SECRET='+crypto.randomBytes(32).toString('hex')+'\n',{mode:0o600});"
+        run: node -e "const fs=require('fs');const c=require('crypto');const k=c.generateKeyPairSync('ed25519').privateKey.export({format:'der',type:'pkcs8'}).toString('base64');fs.writeFileSync('backend/functions/.env.local','LAB_HMAC_SECRET='+c.randomBytes(32).toString('hex')+'\\nLAB_LEASE_PRIVATE_KEY_DER_BASE64='+k+'\\n',{mode:0o600});"
       - name: Ejecutar pruebas de integración con emuladores
         env:
           GCLOUD_PROJECT: demo-vrlab-license-lab
