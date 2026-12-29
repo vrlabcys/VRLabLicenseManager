@@ -8,6 +8,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import {signLease,getPublicKeyBase64} from './lease-signing.js';
 import {
  LAB_PRODUCT, LAB_CLIENT, validActivationCode, validateEnrollment,
  validateSeat, sanitizedRequest, publicStatus
@@ -69,6 +70,12 @@ export const api=onRequest({
  try{getSecret();}catch{bad(res,503,'Configuración local incompleta');return;}
  const path=(req.path||'').replace(/\/+$/,'');
  try{
+  if(path==='/v1/lab/public-key'&&req.method==='GET'){
+    const key=process.env.LAB_LEASE_PRIVATE_KEY_DER_BASE64;
+    if(!key){bad(res,503,'Firma de laboratorio no configurada');return;}
+    reply(res,200,{algorithm:'Ed25519',kid:'lab-2026-01',publicKeyDerBase64:getPublicKeyBase64(key)});
+    return;
+  }
   if(path==='/v1/lab/health'&&req.method==='GET'){
     reply(res,200,{ok:true,mode:'emulator-only',productId:LAB_PRODUCT});return;
   }
@@ -157,13 +164,26 @@ export const api=onRequest({
         return {status:'invalid'};
       tx.update(reqRef,{status:'active',activatedAt:FieldValue.serverTimestamp(),pinVerifier:FieldValue.delete()});
       tx.update(seatRef,{state:'active'});
-      return {status:'ok',seat:seat.data(),seatId:record.seatId};
+      return {status:'ok',seat:seat.data(),seatId:record.seatId,deviceId:record.installationId};
     });
     if(result.status!=='ok'){bad(res,403,'No se pudo activar el laboratorio');return;}
-    // IMPORTANTE: simulación, NO es un lease firmado ni válido para Unity.
+    // Licencia de laboratorio firmada con clave efímera. NO sirve para producción.
+    const signingKey=process.env.LAB_LEASE_PRIVATE_KEY_DER_BASE64;
+    if(!signingKey){bad(res,503,'Clave de firma de laboratorio no configurada');return;}
+    const now=new Date();
+    const maximumOffline=new Date(now.getTime()+7*24*60*60*1000);
+    const commercialExpiry=new Date(result.seat.expiresAt);
+    const until=new Date(Math.min(maximumOffline.getTime(),commercialExpiry.getTime()));
+    const payload={
+      aud:'vrlab-lab',productId:LAB_PRODUCT,deviceId:result.deviceId,
+      seatId:result.seatId,leaseVersion:1,
+      allowedSceneIds:result.seat.allowedSceneIds,
+      notBefore:now.toISOString(),expiresAt:until.toISOString()
+    };
+    const lease=signLease(payload,signingKey);
     reply(res,200,{activated:true,seatId:result.seatId,
       productId:LAB_PRODUCT,allowedSceneIds:result.seat.allowedSceneIds,
-      expiresAt:result.seat.expiresAt,mode:'UNSIGNED_LAB_ONLY'});return;
+      expiresAt:until.toISOString(),lease,mode:'SIGNED_LAB_ONLY'});return;
   }
   bad(res,404,'Ruta no disponible');
  }catch(e){
