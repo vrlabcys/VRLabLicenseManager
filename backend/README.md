@@ -12,7 +12,7 @@
 - El PIN se genera al reservar, se almacena únicamente su verificador HMAC en Firestore, tiene 5 intentos por solicitud, se canjea una sola vez.
 - Todas las asignaciones usan transacciones Firestore; no puede reservarse dos veces el mismo puesto.
 
-**Limitaciones intencionales:** la respuesta de activación está marcada `UNSIGNED_LAB_ONLY`: NO es un lease criptográfico, no sirve para Unity ni para producción. Este laboratorio no incluye resistencia robusta contra abuso público ni funciones de recobro de factory reset. La API está bloqueada si se ejecuta fuera del emulador.
+**Limitaciones intencionales:** la respuesta de activación incluye ahora un lease **Ed25519 de laboratorio**, marcado `SIGNED_LAB_ONLY`. Su verificación está probada en Node, pero todavía NO es un contrato aprobado para Unity ni sirve para producción. Este laboratorio no incluye resistencia robusta contra abuso público ni funciones de recobro de factory reset. La API está bloqueada si se ejecuta fuera del emulador.
 
 ## Requisitos
 
@@ -31,10 +31,11 @@ npm install --prefix backend/functions
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Tomar el valor aleatorio que imprime el último comando y escribirlo **solo en el equipo local**, en `backend/functions/.env.local`:
+Generar además un par Ed25519 local. Tomar el secreto HMAC y la clave privada exportada como PKCS8 DER Base64 para escribirlos **solo en el equipo local**, en `backend/functions/.env.local`:
 
 ```text
 LAB_HMAC_SECRET=valor_aleatorio_de_64_caracteres_hex
+LAB_LEASE_PRIVATE_KEY_DER_BASE64=clave_privada_pkcs8_base64
 ```
 
 Ese archivo está excluido por `.gitignore`. No publicarlo ni enviarlo en ChatGPT.
@@ -98,3 +99,9 @@ Base de URL emulada: `http://127.0.0.1:5001/demo-vrlab-license-lab/us-central1/a
 Cuando se hayan validado los 4 puestos en el emulador, se requerirá un **entorno staging aislado** con Cloud Run/Functions y Firestore, claves de firma asimétrica y protección de abuso. Solo entonces los dispositivos remotos podrán comunicarse por HTTPS. No exponer sin protección los puertos del emulador a Internet o a redes de clientes, ni cargar la tabla `licenses.txt` real. Usar Firebase ID tokens y roles únicamente para administración; un visor no necesita iniciar sesión como administrador.
 
 Para la migración del TXT real: aplicar `docs/PLAN_MIGRACION_LEGACY_SIMDRON.md` y mantener doble lector en Unity.
+
+## Firma de laboratorio (actualización)
+
+La API publica solamente la clave **pública** con `GET /v1/lab/public-key` y emite token Ed25519 tras un canje válido. La clave privada solo existe como variable de entorno del emulador; GitHub Actions genera una nueva para cada ejecución y nunca la publica. Para pruebas locales puede generarse con `crypto.generateKeyPairSync('ed25519')` y exportarse a PKCS8 DER Base64. **No reutilizarla en producción ni cargarla en GitHub**. La emisión y verificación fueron ensayadas en CI, pero aún faltan renovación, rotación de claves, validación de instalación/posesión y compatibilidad Unity.
+
+Para infraestructura real separada, consultar [plan de staging](../docs/FIREBASE_STAGING.md).
