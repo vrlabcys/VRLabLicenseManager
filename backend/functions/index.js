@@ -1,0 +1,173 @@
+/**
+ * VRLab License Lab API — EMULADOR EXCLUSIVAMENTE.
+ * No permite atender solicitudes en un despliegue de Cloud Functions real.
+ * NO utilizar identificadores, códigos ni fingerprints de clientes actuales.
+ */
+import { onRequest } from 'firebase-functions/v2/https';
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import {
+ LAB_PRODUCT, LAB_CLIENT, validActivationCode, validateEnrollment,
+ validateSeat, sanitizedRequest, publicStatus
+} from './core.js';
+
+initializeApp();
+const db=getFirestore();
+const origins=new Set([
+ 'http://localhost:3000','http://127.0.0.1:3000',
+ 'http://localhost:5500','http://127.0.0.1:5500',
+ 'https://vrlabcys.github.io'
+]);
+const projectId='demo-vrlab-license-lab';
+const getSecret=()=>{
+ const key=process.env.LAB_HMAC_SECRET;
+ if(typeof key!=='string'||key.length<32)throw Error('LAB_HMAC_SECRET requiere >=32 caracteres');
+ return key;
+};
+function digest(...parts){
+ return createHmac('sha256',getSecret()).update(parts.join('|')).digest('hex');
+}
+function compare(a,b){
+ if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;
+ return timingSafeEqual(Buffer.from(a),Buffer.from(b));
+}
+function reply(res,status,payload){res.status(status).set('Cache-Control','no-store').json(payload);}
+function bad(res,status,message){reply(res,status,{error:message});}
+function requireBody(req,res){
+ const value=req.body;
+ if(!value||typeof value!=='object'||Array.isArray(value)||JSON.stringify(value).length>4000){
+  bad(res,400,'Cuerpo JSON inválido o demasiado grande'); return null;
+ }
+ return value;
+}
+async function requireAdmin(req,res){
+ const authHeader=req.get('authorization')??'';
+ if(!authHeader.startsWith('Bearer ')){bad(res,401,'Acceso no autorizado');return null;}
+ try{
+  const claims=await getAuth().verifyIdToken(authHeader.slice(7),true);
+  if(claims.admin!==true){bad(res,403,'Se requiere administrador');return null;}
+  return claims;
+ }catch{bad(res,401,'Autenticación inválida');return null;}
+}
+function checkPollToken(req,requestId,doc){
+ const token=req.get('x-lab-poll-token')??'';
+ if(!/^[a-f0-9]{64}$/.test(token))return false;
+ return compare(digest('poll-verifier',token),doc.pollVerifier) &&
+        compare(requestId,digest('request',doc.productId,doc.installationId).slice(0,32));
+}
+
+export const api=onRequest({
+ region:'us-central1',cors:[...origins],invoker:'public',maxInstances:1
+},async (req,res)=>{
+ // Guardia de producción: aunque alguien despliegue accidentalmente esta función,
+ // no puede procesar activaciones fuera de Firebase Emulator Suite.
+ if(process.env.FUNCTIONS_EMULATOR!=='true'||process.env.GCLOUD_PROJECT!==projectId){
+  bad(res,503,'API de laboratorio solo disponible en el emulador');return;
+ }
+ try{getSecret();}catch{bad(res,503,'Configuración local incompleta');return;}
+ const path=(req.path||'').replace(/\/+$/,'');
+ try{
+  if(path==='/v1/lab/health'&&req.method==='GET'){
+    reply(res,200,{ok:true,mode:'emulator-only',productId:LAB_PRODUCT});return;
+  }
+  if(path==='/v1/lab/enroll'&&req.method==='POST'){
+    const data=requireBody(req,res);if(!data)return;
+    const validation=validateEnrollment(data);
+    if(validation){bad(res,400,validation);return;}
+    const requestId=digest('request',data.productId,data.installationId).slice(0,32);
+    const pollToken=digest('poll',requestId);
+    const pollVerifier=digest('poll-verifier',pollToken);
+    const ref=db.collection('labEnrollmentRequests').doc(requestId);
+    await db.runTransaction(async tx=>{
+      const existing=await tx.get(ref);
+      if(existing.exists)return;
+      tx.create(ref,{
+        productId:LAB_PRODUCT,
+        installationId:data.installationId,
+        appVersion:data.appVersion,
+        status:'pending',
+        pollVerifier,
+        attempts:0,
+        createdAt:FieldValue.serverTimestamp()
+      });
+    });
+    reply(res,200,{requestId,pollToken,status:'pending'});return;
+  }
+  if(path==='/v1/lab/status'&&req.method==='GET'){
+    const requestId=String(req.query.requestId??'');
+    if(!/^[a-f0-9]{32}$/.test(requestId)){bad(res,400,'Identificador inválido');return;}
+    const snap=await db.collection('labEnrollmentRequests').doc(requestId).get();
+    if(!snap.exists||!checkPollToken(req,requestId,snap.data())){bad(res,404,'Solicitud no encontrada');return;}
+    reply(res,200,publicStatus(snap.data()));return;
+  }
+  if(path==='/v1/lab/admin/requests'&&req.method==='GET'){
+    if(!await requireAdmin(req,res))return;
+    const snaps=await db.collection('labEnrollmentRequests').limit(100).get();
+    reply(res,200,{requests:snaps.docs.map(d=>sanitizedRequest(d.id,d.data()))});return;
+  }
+  if(path==='/v1/lab/admin/assign'&&req.method==='POST'){
+    const actor=await requireAdmin(req,res);if(!actor)return;
+    const data=requireBody(req,res);if(!data)return;
+    if(!/^[a-f0-9]{32}$/.test(data.requestId??'')||typeof data.seatId!=='string'||!/^lab-seat-[1-4]$/.test(data.seatId)){
+      bad(res,400,'Solicitud o puesto inválidos');return;
+    }
+    const pin=String(randomInt(0,100000000)).padStart(8,'0');
+    const reqRef=db.collection('labEnrollmentRequests').doc(data.requestId);
+    const seatRef=db.collection('labSeats').doc(data.seatId);
+    const auditRef=db.collection('labAudit').doc();
+    const result=await db.runTransaction(async tx=>{
+      const [requestSnap,seatSnap]=await Promise.all([tx.get(reqRef),tx.get(seatRef)]);
+      if(!requestSnap.exists||requestSnap.data().status!=='pending')return 'request_unavailable';
+      if(!seatSnap.exists||!validateSeat(seatSnap.data()))return 'seat_unavailable';
+      tx.update(reqRef,{status:'assigned',seatId:data.seatId,pinVerifier:digest('pin',data.requestId,pin),assignedAt:FieldValue.serverTimestamp(),assignedBy:actor.uid});
+      tx.update(seatRef,{state:'reserved',requestId:data.requestId});
+      tx.create(auditRef,{action:'lab.assign',actorUid:actor.uid,requestId:data.requestId,seatId:data.seatId,at:FieldValue.serverTimestamp()});
+      return 'ok';
+    });
+    if(result!=='ok'){bad(res,409,'Solicitud o puesto no disponibles');return;}
+    // Mostrar el código UNA SOLA VEZ al administrador; jamás se almacena en claro.
+    reply(res,200,{assigned:true,code:pin,seatId:data.seatId,
+      notice:'Código de demostración: conservarlo solo durante la prueba, no enviarlo a logs.'});return;
+  }
+  if(path==='/v1/lab/activate'&&req.method==='POST'){
+    const data=requireBody(req,res);if(!data)return;
+    if(!/^[a-f0-9]{32}$/.test(data.requestId??'')||!validActivationCode(data.code)){
+      bad(res,400,'Solicitud o código inválidos');return;
+    }
+    const reqRef=db.collection('labEnrollmentRequests').doc(data.requestId);
+    const result=await db.runTransaction(async tx=>{
+      const request=await tx.get(reqRef);
+      if(!request.exists)return {status:'invalid'};
+      const record=request.data();
+      if(!checkPollToken({get:()=>data.pollToken},data.requestId,{
+        ...record,
+        pollVerifier:record.pollVerifier
+      }))return {status:'invalid'};
+      if(record.status==='active')return {status:'already_used'};
+      if(record.status!=='assigned'||record.attempts>=5)return {status:'invalid'};
+      if(!compare(digest('pin',data.requestId,data.code),record.pinVerifier)){
+        tx.update(reqRef,{attempts:FieldValue.increment(1)});
+        return {status:'invalid'};
+      }
+      const seatRef=db.collection('labSeats').doc(record.seatId);
+      const seat=await tx.get(seatRef);
+      if(!seat.exists||seat.data().state!=='reserved'||seat.data().requestId!==data.requestId)
+        return {status:'invalid'};
+      tx.update(reqRef,{status:'active',activatedAt:FieldValue.serverTimestamp(),pinVerifier:FieldValue.delete()});
+      tx.update(seatRef,{state:'active'});
+      return {status:'ok',seat:seat.data(),seatId:record.seatId};
+    });
+    if(result.status!=='ok'){bad(res,403,'No se pudo activar el laboratorio');return;}
+    // IMPORTANTE: simulación, NO es un lease firmado ni válido para Unity.
+    reply(res,200,{activated:true,seatId:result.seatId,
+      productId:LAB_PRODUCT,allowedSceneIds:result.seat.allowedSceneIds,
+      expiresAt:result.seat.expiresAt,mode:'UNSIGNED_LAB_ONLY'});return;
+  }
+  bad(res,404,'Ruta no disponible');
+ }catch(e){
+  console.error('Lab API failure:',e?.message??'error');
+  bad(res,500,'Error de laboratorio');
+ }
+});
