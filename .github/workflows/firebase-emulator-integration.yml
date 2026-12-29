@@ -1,0 +1,45 @@
+name: Integración Firebase Emulator (laboratorio)
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/firebase-emulator-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Clonar código de ensayo
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Java para Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar dependencias de laboratorio
+        run: npm install --prefix backend/functions --no-audit --no-fund
+      - name: Instalar CLI Firebase
+        run: npm install -g firebase-tools --no-audit --no-fund
+      - name: Crear secreto temporal local
+        run: node -e "const fs=require('fs');const crypto=require('crypto');fs.writeFileSync('backend/functions/.env.local','LAB_HMAC_SECRET='+crypto.randomBytes(32).toString('hex')+'\n',{mode:0o600});"
+      - name: Ejecutar pruebas de integración con emuladores
+        env:
+          GCLOUD_PROJECT: demo-vrlab-license-lab
+          GOOGLE_CLOUD_PROJECT: demo-vrlab-license-lab
+          CI: 'true'
+        run: firebase emulators:exec --project demo-vrlab-license-lab --only auth,firestore,functions "node backend/functions/test/integration.mjs"
+      - name: Eliminar credencial efímera
+        if: always()
+        run: rm -f backend/functions/.env.local
