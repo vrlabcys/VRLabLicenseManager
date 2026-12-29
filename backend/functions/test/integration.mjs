@@ -83,6 +83,9 @@ for(let i=0;i<5;i++){
  pending.push(result);
 }
 log('Cinco instalaciones distintas registradas; reintentos idempotentes');
+await must(400,'/v1/lab/enroll',{body:{productId:'sipre',installationId:randomBytes(20).toString('hex'),appVersion:'test'}});
+await must(404,'/v1/lab/status?requestId='+pending[0].requestId,{headers:{'x-lab-poll-token':randomBytes(32).toString('hex')}});
+log('Producto incorrecto y credencial de seguimiento inválida rechazados');
 
 const list=await must(200,'/v1/lab/admin/requests',{headers:{Authorization:'Bearer '+token}});
 assert.equal(list.requests.length,5);
@@ -105,6 +108,11 @@ for(let i=0;i<4;i++){
   headers:{'x-lab-poll-token':request.pollToken}
  });
  assert.equal(ready.status,'ready');
+ if(i===0){
+   await must(403,'/v1/lab/activate',{
+    body:{requestId:request.requestId,pollToken:request.pollToken,code:assignment.code==='00000000'?'11111111':'00000000'}
+   });
+ }
  const activation=await must(200,'/v1/lab/activate',{
   body:{requestId:request.requestId,pollToken:request.pollToken,code:assignment.code}
  });
