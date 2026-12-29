@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-vrlab-license-lab"
+    "default": "demo-vrlab-license-lab",
+    "staging": "vrlablicensemanager-staging"
   }
 }
