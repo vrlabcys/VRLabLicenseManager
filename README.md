@@ -52,3 +52,14 @@ Se incorporó una bandeja **Solicitudes** con cuatro visores ficticios de SiPRE 
 ## Migración de clientes existentes (sin pérdida de activación)
 
 Se analizó localmente el traspaso de fuentes Unity y el TXT de producción proporcionados por el titular. **Los códigos, fingerprints, sal y archivos sensibles NO se subieron a GitHub**. El [plan de migración legacy de SimDron](docs/PLAN_MIGRACION_LEGACY_SIMDRON.md) documenta preservación de PlayerPrefs, indices de 29 zonas, siete familias de drones, fechas inclusivas, paneles y fases de corte. El modelo de decisión aislado para ensayos está en `legacy-migration-policy.js` y tiene pruebas automáticas. No se ha modificado ningún proyecto Unity ni conectado datos productivos a Firebase.
+
+## Backend Firebase — laboratorio de cuatro puestos (29/12/2026)
+
+Se agregó una primera API Firebase Functions V2, Firestore Rules denegando acceso directo y seed de Auth/Firestore **exclusivamente para emuladores locales**. La API se bloquea fuera del emulador y solo acepta producto `simdron-lab`. Permite registro de instalación, estado, bandeja de solicitudes, reserva de cuatro puestos ficticios y canje de PIN de ocho dígitos. **Las activaciones de laboratorio aún no producen licencias firmadas.** Los datos productivos de SiPRE/SimDron permanecen sin tocar.
+
+- [Instrucciones de ejecución, límites y pruebas](backend/README.md)
+- [Cliente local del emulador](laboratorio/firebase.html), ejecutable únicamente desde localhost.
+- [Código API](backend/functions/index.js)
+- [Reglas Firestore](backend/firestore.rules)
+
+**No ejecutar `firebase deploy` con este código**. El proyecto de emulador configurado es `demo-vrlab-license-lab`, distinto del Firebase real `vrlablicensemanager`. La prueba de flujo completo requiere arrancar los emuladores.
