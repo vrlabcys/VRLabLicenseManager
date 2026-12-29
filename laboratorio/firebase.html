@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>VRLab — Firebase Emulator Lab</title><link rel="stylesheet" href="./style.css"></head>
+<body><div class="app"><header class="top"><a href="./" class="back">‹</a><div class="identity"><span class="mark">VR</span><div><strong>VRLab / Firebase Lab</strong><small>Emulador local exclusivamente</small></div></div></header>
+<section class="banner"><span>ATENCIÓN: SOLO LABORATORIO LOCAL</span><p>Este cliente está deshabilitado fuera de localhost. Ningún código, visor o licencia real se utiliza aquí.</p></section>
+<main><section class="intro"><div><p class="eyebrow">BACKEND / ENSAYO DE CUATRO PUESTOS</p><h1>Activaciones.<br><em>De extremo a extremo.</em></h1><p>Registrá una instalación, aprobala desde una cuenta administradora de prueba y canjeá su licencia ficticia.</p></div></section>
+<div class="layout">
+<section class="license-card">
+<p class="eyebrow">01 / VISOR DE ENSAYO</p><h2>Solicitar acceso</h2>
+<button id="enroll" class="action">Registrar esta instalación ↗</button>
+<p id="request-details" class="note"></p>
+<button id="status" class="outline">Consultar estado</button>
+<label for="activation-code" style="margin-top:23px">Código de 8 dígitos recibido del administrador</label>
+<input id="activation-code" type="text" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="········">
+<button id="activate" class="action">Activar puesto ↗</button>
+<p id="client-result" class="feedback" role="status"></p>
+</section>
+<section class="experience">
+<p class="eyebrow">02 / ADMINISTRADOR DEL EMULADOR</p><h2>Bandeja y asignaciones</h2>
+<label for="admin-email">Correo del usuario del emulador</label><input id="admin-email" value="admin@lab.invalid" type="email" autocomplete="username">
+<label for="admin-password" style="display:block;margin-top:12px">Contraseña de laboratorio</label><input id="admin-password" type="password" autocomplete="current-password">
+<button id="admin-login" class="action">Iniciar sesión en Auth Emulator</button>
+<p id="admin-result" class="note" role="status"></p>
+<button id="refresh" class="outline" disabled>Actualizar pendientes</button>
+<div id="requests" style="margin-top:18px"></div>
+<div class="license-card" style="margin-top:18px;padding:18px">
+<label for="seat">Puesto ficticio disponible (1 a 4)</label>
+<select id="seat" style="width:100%;background:#15253a;color:#eef2f8;border:1px solid #ffffff30;border-radius:9px;padding:11px">
+<option value="lab-seat-1">Puesto 1 · Basic</option><option value="lab-seat-2">Puesto 2 · Basic + Intermediate</option><option value="lab-seat-3">Puesto 3 · Intermediate</option><option value="lab-seat-4">Puesto 4 · Integral</option>
+</select>
+<label for="request-id" style="display:block;margin-top:13px">Solicitud seleccionada</label>
+<input id="request-id" type="text" placeholder="Seleccioná desde la bandeja" readonly style="font-size:11px;letter-spacing:0">
+<button id="assign" class="action" disabled>Asignar puesto y generar código</button>
+<p id="issued-code" role="status"></p>
+</div></section></div>
+</main><footer>Firebase Emulator Suite · Datos efímeros, sin acceso a producción · 2026 VRLab</footer>
+</div><script type="module" src="./firebase-lab.js"></script></body></html>
