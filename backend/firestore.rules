@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // El navegador NO accede a Firestore directamente.
+    // Todas las operaciones del laboratorio pasan por Functions,
+    // que aplica autenticación y validación de cupos.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
