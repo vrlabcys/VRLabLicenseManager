@@ -139,6 +139,9 @@ export const api=onRequest({
       notice:'Código de demostración: conservarlo solo durante la prueba, no enviarlo a logs.'});return;
   }
   if(path==='/v1/lab/activate'&&req.method==='POST'){
+    // Comprobar clave antes de consumir definitivamente un código de un solo uso.
+    const signingKey=process.env.LAB_LEASE_PRIVATE_KEY_DER_BASE64;
+    if(!signingKey){bad(res,503,'Clave de firma de laboratorio no configurada');return;}
     const data=requireBody(req,res);if(!data)return;
     if(!/^[a-f0-9]{32}$/.test(data.requestId??'')||!validActivationCode(data.code)){
       bad(res,400,'Solicitud o código inválidos');return;
@@ -168,8 +171,6 @@ export const api=onRequest({
     });
     if(result.status!=='ok'){bad(res,403,'No se pudo activar el laboratorio');return;}
     // Licencia de laboratorio firmada con clave efímera. NO sirve para producción.
-    const signingKey=process.env.LAB_LEASE_PRIVATE_KEY_DER_BASE64;
-    if(!signingKey){bad(res,503,'Clave de firma de laboratorio no configurada');return;}
     const now=new Date();
     const maximumOffline=new Date(now.getTime()+7*24*60*60*1000);
     const commercialExpiry=new Date(result.seat.expiresAt);
