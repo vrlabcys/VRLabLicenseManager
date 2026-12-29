@@ -1,3 +1,4 @@
+import {verifyLease} from '../lease-signing.js';
 /**
  * Integración REAL entre Auth Emulator, Firestore Emulator y Functions Emulator.
  * No usa datos del usuario ni Firebase productivo. Corrida por GitHub Actions.
@@ -39,6 +40,8 @@ function log(text){process.stdout.write('✓ '+text+'\n');}
 
 await must(200,'/v1/lab/health');
 log('Functions Emulator accesible y protegido por proyecto demo');
+const leaseKey=await must(200,'/v1/lab/public-key');
+assert.equal(leaseKey.algorithm,'Ed25519');
 
 const admin=await auth.createUser({email,password,emailVerified:true});
 await auth.setCustomUserClaims(admin.uid,{admin:true});
@@ -117,7 +120,11 @@ for(let i=0;i<4;i++){
   body:{requestId:request.requestId,pollToken:request.pollToken,code:assignment.code}
  });
  assert.equal(activation.activated,true);
- assert.equal(activation.mode,'UNSIGNED_LAB_ONLY');
+ assert.equal(activation.mode,'SIGNED_LAB_ONLY');
+ const verified=verifyLease(activation.lease,leaseKey.publicKeyDerBase64,{productId:'simdron-lab',deviceId:request.installationId,nowMs:Date.now()});
+ assert.equal(verified.valid,true,JSON.stringify(verified));
+ assert.deepEqual(verified.payload.allowedSceneIds,sceneSets[i]);
+ assert.equal(verifyLease(activation.lease,leaseKey.publicKeyDerBase64,{productId:'sipre',deviceId:request.installationId}).valid,false);
  assert.deepEqual(activation.allowedSceneIds,sceneSets[i]);
  await must(403,'/v1/lab/activate',{
   body:{requestId:request.requestId,pollToken:request.pollToken,code:assignment.code}
