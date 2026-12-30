@@ -11,6 +11,7 @@ on:
       - 'tests/**'
       - 'package.json'
       - 'app.js'
+      - 'firebase-config.staging.js'
       - 'laboratorio/**'
       - 'backend/**'
       - 'firebase.json'
@@ -28,6 +29,7 @@ on:
       - 'tests/**'
       - 'package.json'
       - 'app.js'
+      - 'firebase-config.staging.js'
       - 'laboratorio/**'
       - 'backend/**'
       - 'firebase.json'
@@ -47,7 +49,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verificar sintaxis del frontend
-        run: node --check app.js && node --check laboratorio/main.js && node --check laboratorio/engine.js && node --check license-definitions.js && node --check product-catalog.js && node --check visor-access.js && node --check activation-lifecycle.js
+        run: node --check app.js && node --check laboratorio/main.js && node --check laboratorio/staging.js && node --check firebase-config.staging.js && node --check laboratorio/engine.js && node --check license-definitions.js && node --check product-catalog.js && node --check visor-access.js && node --check activation-lifecycle.js
       - name: Verificar backend del emulador
         run: npm --prefix backend/functions run check && npm --prefix backend/functions test
       - name: Verificar modelo de permisos
