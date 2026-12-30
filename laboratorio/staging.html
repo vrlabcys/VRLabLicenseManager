@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1523">
+<title>VRLab · Verificación Firebase Staging</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app">
+<header class="top"><a href="./" class="back" aria-label="Volver al laboratorio">‹</a><div class="identity"><span class="mark">VR</span><div><strong>VRLab / Staging</strong><small>Diagnóstico de Firebase · Spark</small></div></div><div class="top-status"><span class="light"></span> SIN API DE LICENCIAS</div></header>
+<section class="banner"><span>CONEXIÓN A FIREBASE STAGING</span><p>Esta página utiliza únicamente Firebase Authentication. No lee ni escribe Firestore, no asigna puestos, no genera PIN y no modifica las licencias de SiPRE/SimDron.</p></section>
+<main>
+<section class="intro"><div><p class="eyebrow">STAGING / PRUEBA DE CONEXIÓN</p><h1>Firebase.<br><em>Separado y seguro.</em></h1><p>Comprobá que la aplicación web usa el proyecto de ensayo correcto y, cuando tengas una cuenta de prueba, verificá el inicio de sesión con correo y contraseña.</p></div></section>
+<div class="layout">
+<section class="license-card">
+  <p class="eyebrow">01 / CONFIGURACIÓN PÚBLICA</p><h2>Proyecto detectado</h2>
+  <p class="note">ID de proyecto</p><strong id="project-id">Cargando…</strong>
+  <p class="note">App ID</p><p id="app-id" style="overflow-wrap:anywhere"></p>
+  <p class="note">Estado del SDK</p><p id="connection-status" role="status">Inicializando…</p>
+  <p class="note">La inicialización comprueba la configuración local del SDK; no demuestra por sí sola que un servicio remoto responda.</p>
+</section>
+<section class="experience">
+<p class="eyebrow">02 / AUTENTICACIÓN DE PRUEBA</p><h2>Inicio de sesión Staging</h2>
+<form id="test-login" autocomplete="on">
+  <label for="test-email">Correo de cuenta de prueba (no de producción)</label>
+  <input id="test-email" type="email" required autocomplete="username" style="width:100%;border:1px solid #ffffff37;background:#091523;color:white;border-radius:12px;padding:12px">
+  <label for="test-password" style="display:block;margin-top:14px">Contraseña</label>
+  <input id="test-password" type="password" required autocomplete="current-password" style="width:100%;border:1px solid #ffffff37;background:#091523;color:white;border-radius:12px;padding:12px">
+  <button class="action" type="submit" id="login-button">Probar Authentication</button>
+</form>
+<p id="auth-result" role="status" class="note">No hay ninguna prueba remota iniciada.</p>
+<button id="sign-out" class="outline" type="button" disabled>Cerrar sesión de prueba</button>
+<p class="note">No se crea ningún usuario automáticamente ni se guarda la contraseña. Usá una cuenta que hayas creado en Authentication → Usuarios dentro de Staging.</p>
+</section></div>
+</main><footer>Laboratorio separado de producción · sin Cloud Functions desplegadas · Spark</footer>
+</div><script type="module" src="./staging.js"></script>
+</body></html>
