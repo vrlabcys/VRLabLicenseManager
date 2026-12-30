@@ -132,6 +132,31 @@ for(let i=0;i<4;i++){
 }
 log('Cuatro activaciones correctas, permisos diferentes y PIN de un solo uso');
 
+// Una instalación ya activada recibe un nuevo lease sin volver a usar el PIN.
+const first=pending[0];
+const query='/v1/lab/lease?requestId='+first.requestId;
+const signedAgain=await must(200,query,{headers:{'x-lab-poll-token':first.pollToken}});
+const verifiedAgain=verifyLease(signedAgain.lease,leaseKey.publicKeyDerBase64,{
+ productId:'simdron-lab',deviceId:first.installationId,nowMs:Date.now()
+});
+assert.equal(verifiedAgain.valid,true);
+assert.deepEqual(verifiedAgain.payload.allowedSceneIds,sceneSets[0]);
+await must(404,query,{headers:{'x-lab-poll-token':randomBytes(32).toString('hex')}});
+await must(409,'/v1/lab/lease?requestId='+pending[4].requestId,{
+ headers:{'x-lab-poll-token':pending[4].pollToken}
+});
+log('Renovación de lease sin PIN y rechazo de credenciales ajenas');
+
+const seatOne=db.collection('labSeats').doc('lab-seat-1');
+await seatOne.update({state:'revoked'});
+await must(403,query,{headers:{'x-lab-poll-token':first.pollToken}});
+await seatOne.update({state:'active',expiresAt:'2020-01-01T00:00:00Z'});
+await must(403,query,{headers:{'x-lab-poll-token':first.pollToken}});
+await seatOne.update({expiresAt:'2099-12-31T23:59:59Z'});
+log('Revocación y vencimiento impiden emitir un nuevo lease');
+
+
+
 await must(409,'/v1/lab/admin/assign',{
  headers:{Authorization:'Bearer '+token},
  body:{requestId:pending[4].requestId,seatId:'lab-seat-1'}
