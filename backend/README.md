@@ -105,3 +105,15 @@ Para la migración del TXT real: aplicar `docs/PLAN_MIGRACION_LEGACY_SIMDRON.md`
 La API publica solamente la clave **pública** con `GET /v1/lab/public-key` y emite token Ed25519 tras un canje válido. La clave privada solo existe como variable de entorno del emulador; GitHub Actions genera una nueva para cada ejecución y nunca la publica. Para pruebas locales puede generarse con `crypto.generateKeyPairSync('ed25519')` y exportarse a PKCS8 DER Base64. **No reutilizarla en producción ni cargarla en GitHub**. La emisión y verificación fueron ensayadas en CI, pero aún faltan renovación, rotación de claves, validación de instalación/posesión y compatibilidad Unity.
 
 Para infraestructura real separada, consultar [plan de staging](../docs/FIREBASE_STAGING.md).
+
+## Recuperar la licencia sin PIN (ensayo)
+
+Después de una activación inicial, el cliente de pruebas `laboratorio/firebase.html` conserva el identificador de solicitud y una credencial de seguimiento en el almacenamiento del navegador. Al recargar, el botón **Recuperar o renovar licencia sin PIN** consulta:
+
+`GET /v1/lab/lease?requestId=...`
+
+La API exige la credencial de solicitud, comprueba que el dispositivo sigue vinculado a un puesto activo, que pertenece al producto correcto y que no ha vencido la licencia comercial. Solo entonces emite un nuevo lease Ed25519 de hasta siete días de vigencia offline, nunca superior al plazo comercial. Un puesto revocado o vencido no recibe un lease nuevo. Un lease ya entregado puede continuar funcionando offline hasta su expiración, como se espera en la arquitectura.
+
+**Este es un prototipo:** la credencial de consulta se guarda en `localStorage`, no demuestra posesión de clave privada y podría extraerse del navegador. En Unity/Quest debe reemplazarse por un par de claves protegido por Android Keystore y un desafío de posesión. El ensayo NO se despliega fuera de Firebase Emulator Suite ni permite modificar datos reales.
+
+La integración CI prueba renovación sin PIN, rechazo de credencial ajena, revocación y vencimiento.
