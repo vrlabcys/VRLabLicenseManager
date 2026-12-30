@@ -59,6 +59,29 @@ function checkPollToken(req,requestId,doc){
         compare(requestId,digest('request',doc.productId,doc.installationId).slice(0,32));
 }
 
+
+// Emisión de ensayo: siete días offline como máximo y nunca más allá
+// del vencimiento comercial. No usar en producción sin proof-of-possession.
+function issueLabLease({seatId,seat,deviceId,signingKey}) {
+ const now=new Date();
+ const commercialExpiry=Date.parse(seat.expiresAt);
+ if(!Number.isFinite(commercialExpiry)||commercialExpiry<=now.getTime())return null;
+ const offlineLimit=now.getTime()+7*24*60*60*1000;
+ const expiresAt=new Date(Math.min(commercialExpiry,offlineLimit)).toISOString();
+ const payload={
+  aud:'vrlab-lab',productId:LAB_PRODUCT,deviceId,
+  seatId,leaseVersion:1,
+  allowedSceneIds:seat.allowedSceneIds,
+  notBefore:now.toISOString(),expiresAt
+ };
+ return {
+  activated:true,seatId,productId:LAB_PRODUCT,
+  allowedSceneIds:seat.allowedSceneIds,
+  expiresAt,lease:signLease(payload,signingKey),
+  mode:'SIGNED_LAB_ONLY'
+ };
+}
+
 export const api=onRequest({
  region:'us-central1',cors:[...origins],invoker:'public',maxInstances:1
 },async (req,res)=>{
@@ -108,6 +131,34 @@ export const api=onRequest({
     const snap=await db.collection('labEnrollmentRequests').doc(requestId).get();
     if(!snap.exists||!checkPollToken(req,requestId,snap.data())){bad(res,404,'Solicitud no encontrada');return;}
     reply(res,200,publicStatus(snap.data()));return;
+  }
+  if(path==='/v1/lab/lease'&&req.method==='GET'){
+    const signingKey=process.env.LAB_LEASE_PRIVATE_KEY_DER_BASE64;
+    if(!signingKey){bad(res,503,'Clave de firma de laboratorio no configurada');return;}
+    const requestId=String(req.query.requestId??'');
+    if(!/^[a-f0-9]{32}$/.test(requestId)){bad(res,400,'Solicitud inválida');return;}
+    const requestRef=db.collection('labEnrollmentRequests').doc(requestId);
+    const requestSnap=await requestRef.get();
+    if(!requestSnap.exists||!checkPollToken(req,requestId,requestSnap.data())){
+      bad(res,404,'Solicitud no encontrada');return;
+    }
+    const record=requestSnap.data();
+    if(record.status!=='active'||!/^lab-seat-[1-4]$/.test(record.seatId??'')){
+      bad(res,409,'Esta instalación no está activada');return;
+    }
+    const seatSnap=await db.collection('labSeats').doc(record.seatId).get();
+    if(!seatSnap.exists||seatSnap.data().state!=='active'||seatSnap.data().requestId!==requestId){
+      bad(res,403,'Puesto no activo o desvinculado');return;
+    }
+    const seat=seatSnap.data();
+    if(seat.productId!==LAB_PRODUCT||seat.clientId!==LAB_CLIENT){
+      bad(res,403,'Puesto incorrecto');return;
+    }
+    const lease=issueLabLease({
+      seatId:record.seatId,seat,deviceId:record.installationId,signingKey
+    });
+    if(!lease){bad(res,403,'Licencia comercial vencida');return;}
+    reply(res,200,lease);return;
   }
   if(path==='/v1/lab/admin/requests'&&req.method==='GET'){
     if(!await requireAdmin(req,res))return;
@@ -171,20 +222,10 @@ export const api=onRequest({
     });
     if(result.status!=='ok'){bad(res,403,'No se pudo activar el laboratorio');return;}
     // Licencia de laboratorio firmada con clave efímera. NO sirve para producción.
-    const now=new Date();
-    const maximumOffline=new Date(now.getTime()+7*24*60*60*1000);
-    const commercialExpiry=new Date(result.seat.expiresAt);
-    const until=new Date(Math.min(maximumOffline.getTime(),commercialExpiry.getTime()));
-    const payload={
-      aud:'vrlab-lab',productId:LAB_PRODUCT,deviceId:result.deviceId,
-      seatId:result.seatId,leaseVersion:1,
-      allowedSceneIds:result.seat.allowedSceneIds,
-      notBefore:now.toISOString(),expiresAt:until.toISOString()
-    };
-    const lease=signLease(payload,signingKey);
-    reply(res,200,{activated:true,seatId:result.seatId,
-      productId:LAB_PRODUCT,allowedSceneIds:result.seat.allowedSceneIds,
-      expiresAt:until.toISOString(),lease,mode:'SIGNED_LAB_ONLY'});return;
+    const issued=issueLabLease({seatId:result.seatId,seat:result.seat,
+      deviceId:result.deviceId,signingKey});
+    if(!issued){bad(res,403,'Licencia vencida');return;}
+    reply(res,200,issued);return;
   }
   bad(res,404,'Ruta no disponible');
  }catch(e){
