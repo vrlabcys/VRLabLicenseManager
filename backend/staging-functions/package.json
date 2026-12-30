@@ -1,0 +1,18 @@
+{
+  "name": "vrlab-license-staging",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "24"
+  },
+  "main": "index.js",
+  "scripts": {
+    "check": "node --check index.js && node --check core.js && node --check ../staging-functions/scripts/prepare-admin.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.5.0",
+    "firebase-functions": "^6.4.0"
+  }
+}
