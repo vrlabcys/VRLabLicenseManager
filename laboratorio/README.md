@@ -37,3 +37,14 @@ Aplicación HTML/CSS/JS sin build ni dependencias, utilizable en PC, tablet o ce
 ## Seguridad de los recursos
 
 No incluir `licenses.txt` real, fingerprints, salt de Unity, claves de servicio ni claves de producción en GitHub. Mantener este laboratorio claramente separado de la consola administrativa.
+
+
+## Firebase Staging (Spark) — conexión web
+
+Se registró la configuración pública `firebase-config.staging.js` del proyecto **`vrlablicensemanager-staging`**. Se agregó la página [Verificación Firebase Staging](./staging.html), disponible al publicar GitHub Pages en `/VRLabLicenseManager/laboratorio/staging.html`.
+
+Esta página inicializa el SDK Firebase con el proyecto Staging y permite verificar **Authentication Email/Password** usando una cuenta exclusiva de pruebas. No escribe Firestore ni asigna licencias. La cuenta de producción y su custom claim `admin` no se trasladan automáticamente: son proyectos Firebase independientes.
+
+**Para probar:** abrir Firebase Console → Staging → Authentication → Usuarios y crear una cuenta de prueba con una contraseña elegida por el titular (nunca compartirla en chat). Abrir la página Staging, ingresar ese correo y contraseña y verificar el mensaje de acceso. Si Firebase Authentication indica problemas de dominio autorizado, revisar la pestaña Authentication → Configuración → Dominios autorizados e incluir `vrlabcys.github.io` solo cuando Firebase lo requiera para el flujo elegido.
+
+El PlayLab público continúa con códigos ficticios locales; el circuito de PIN de ocho dígitos, cupos y licencias firmadas sigue validado en **Firebase Emulator Suite** y aún no se ha desplegado una API pública, porque el proyecto Staging está en Spark y no tiene Cloud Functions habilitadas. El uso del SDK desde CDN existente no requiere ejecutar `npm install firebase` ni compilar con React.
