@@ -16,6 +16,7 @@ on:
       - 'backend/**'
       - 'firebase.json'
       - 'firebase.staging.json'
+      - 'firebase.production.json'
       - '.firebaserc'
       - 'index.html'
       - 'styles.css'
@@ -35,6 +36,7 @@ on:
       - 'backend/**'
       - 'firebase.json'
       - 'firebase.staging.json'
+      - 'firebase.production.json'
       - '.firebaserc'
       - 'index.html'
       - 'styles.css'
@@ -56,5 +58,7 @@ jobs:
         run: npm --prefix backend/functions run check && npm --prefix backend/functions test
       - name: Verificar Staging desplegable
         run: npm --prefix backend/staging-functions run check && npm --prefix backend/staging-functions test
+      - name: Verificar que producción siga siendo solo lectura
+        run: npm --prefix backend/production-functions run check && npm --prefix backend/production-functions test
       - name: Verificar modelo de permisos
         run: npm test
