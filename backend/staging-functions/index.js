@@ -34,6 +34,7 @@ async function identify(req,res,admin=false){
  try{
   const decoded=await getAuth().verifyIdToken(token.slice(7),true);
   if(decoded.firebase?.sign_in_provider==='anonymous'){error(res,403,'Cuenta de prueba no permitida');return null;}
+  if(decoded.admin!==true&&decoded.stagingTester!==true){error(res,403,'Acceso limitado a testers autorizados de Staging');return null;}
   if(admin&&decoded.admin!==true){error(res,403,'Falta rol administrador de Staging');return null;}
   return decoded;
  }catch{error(res,401,'Sesión no válida');return null;}
@@ -61,16 +62,20 @@ export const stagingApi=onRequest({
  memory:'256MiB',timeoutSeconds:20
 },async(req,res)=>{
  // Defensa explícita contra despliegues y errores de selección de proyecto.
- if(process.env.GCLOUD_PROJECT!==PROJECT&&process.env.GOOGLE_CLOUD_PROJECT!==PROJECT){
+ const activeProject=process.env.GCLOUD_PROJECT||process.env.GOOGLE_CLOUD_PROJECT;
+ const emulatorProject=process.env.FUNCTIONS_EMULATOR==='true'&&activeProject==='demo-vrlab-staging-test';
+ if(activeProject!==PROJECT&&!emulatorProject){
   error(res,503,'Proyecto no autorizado');return;
  }
  const path=(req.path||'').replace(/\/+$/,'');
  if(req.method==='GET'&&path==='/v1/staging/health'){
+  if(!await identify(req,res))return;
   out(res,200,{ok:true,projectId:PROJECT,mode:'staging-auth-required',
   warning:'No es un servicio de licenciamiento de producción.'});return;
  }
  try{
   if(req.method==='GET'&&path==='/v1/staging/public-key'){
+   if(!await identify(req,res))return;
    const config=checkConfig();
    out(res,200,{algorithm:'Ed25519',kid:'staging-01',
     publicKeyDerBase64:getStagingPublicKey(config.key)});return;
