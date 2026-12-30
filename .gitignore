@@ -4,3 +4,8 @@
 !.env.example
 node_modules/
 dist/
+
+# Secrets temporales de Firebase Emulator / staging
+.secret.local
+**/.secret.local
+*.pem
