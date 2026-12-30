@@ -1,0 +1,44 @@
+<!doctype html><html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d1523"><title>VRLab · Licencias Staging</title><link rel="stylesheet" href="./style.css"></head>
+<body><div class="app">
+<header class="top"><a class="back" href="./" aria-label="Volver">‹</a><div class="identity"><span class="mark">VR</span><div><strong>VRLab / Staging Live</strong><small>Firebase real · datos ficticios</small></div></div><span class="top-status"><span class="light"></span> ENTORNO DE ENSAYO</span></header>
+<section class="banner"><strong>ATENCIÓN: SOLO PRUEBAS</strong><p>Este laboratorio está limitado a cuentas autorizadas, cuatro puestos inventados y escenas ficticias. No representa una licencia válida para Unity ni modifica el sistema actual de SiPRE o SimDron.</p></section>
+<main><section class="intro"><div><p class="eyebrow">STAGING / LICENCIAMIENTO EN INTERNET</p><h1>De un visor.<br><em>A una licencia real de ensayo.</em></h1><p>Iniciá sesión con tu usuario de Staging. Registrá este navegador como dispositivo, asignale un puesto de prueba y comprobá la activación y renovación sin volver a escribir el PIN.</p></div></section>
+<div class="layout">
+<section class="license-card">
+<p class="eyebrow">01 / IDENTIFICACIÓN</p><h2>Cuenta de Staging</h2>
+<form id="auth-form">
+<label for="email">Correo</label><input type="email" id="email" required autocomplete="username" style="letter-spacing:0;font-size:13px;text-align:left">
+<label for="password" style="margin-top:14px">Contraseña</label><input type="password" id="password" required autocomplete="current-password" style="letter-spacing:0;font-size:13px;text-align:left">
+<button type="submit" class="action">Entrar a Staging</button>
+</form>
+<p id="auth-status" class="note" role="status">Sin sesión</p>
+<button id="signout" type="button" class="outline" disabled>Cerrar sesión</button>
+<div class="codes"><p class="eyebrow">02 / DISPOSITIVO DE PRUEBA</p><p class="note" id="installation-id"></p><button id="enroll" class="action" disabled>Registrar este navegador</button><p id="enroll-status" class="note"></p><button id="status" class="outline" disabled>Consultar estado</button>
+<label for="pin" style="margin-top:17px">PIN numérico de ocho dígitos</label><input type="text" id="pin" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="········" autocomplete="off">
+<button id="activate" class="action" disabled>Activar una sola vez</button>
+<button id="renew" class="outline" disabled>Renovar sin ingresar PIN</button>
+<p id="lease-status" class="note" role="status">Sin licencia</p></div>
+</section>
+<section class="experience">
+<p class="eyebrow">03 / ADMINISTRACIÓN DE DEMOSTRACIÓN</p><h2>Solicitudes pendientes</h2><p class="note">Solo los usuarios con rol <code>admin: true</code> pueden asignar puestos. Las pruebas están limitadas a cuatro licencias ficticias.</p>
+<button id="refresh" class="outline" disabled>Consultar solicitudes</button>
+<div id="requests"></div>
+<div class="license-card" style="margin-top:16px;padding:18px">
+<label for="selected-request">Solicitud seleccionada</label><input id="selected-request" readonly placeholder="Elegí una solicitud" style="font-size:11px;letter-spacing:0;text-align:left">
+<label for="seat" style="margin-top:12px">Puesto de ensayo</label>
+<select id="seat" style="width:100%;border-radius:10px;padding:12px;background:#13263d;color:#eef2f8;border:1px solid #ffffff30">
+<option value="lab-seat-1">Puesto 1 · Basic</option><option value="lab-seat-2">Puesto 2 · Basic + Intermediate</option><option value="lab-seat-3">Puesto 3 · Intermediate</option><option value="lab-seat-4">Puesto 4 · Integral</option>
+</select>
+<button id="assign" class="action" disabled>Asignar licencia y generar PIN</button>
+<p id="issued" role="status" class="feedback"></p>
+</div>
+<div class="experience-head" style="margin-top:24px"><div><p class="eyebrow">04 / JUEGO CON PERMISOS</p><h2>Escenas disponibles</h2></div></div>
+<p class="note">Los paneles aparecen únicamente si el lease firmado concede alguna de sus escenas.</p>
+<div id="panels" class="panels"></div><div id="scene-meta" class="scene-meta"></div>
+<div id="game" class="game empty"><div class="empty-state"><strong>Sin acceso autorizado todavía</strong><p>Activá un puesto y renová la licencia.</p></div></div><p id="game-status" class="game-message" role="status"></p>
+</section></div>
+</main><footer>VRLab Staging · API autenticada · No subir licencias ni fingerprints reales</footer></div>
+<script type="module" src="./staging-licenses.js"></script>
+</body></html>
