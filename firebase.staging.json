@@ -1,0 +1,12 @@
+{
+  "functions": [
+    {
+      "source": "backend/staging-functions",
+      "codebase": "staging"
+    }
+  ],
+  "firestore": {
+    "rules": "backend/firestore.rules",
+    "indexes": "backend/firestore.indexes.json"
+  }
+}
