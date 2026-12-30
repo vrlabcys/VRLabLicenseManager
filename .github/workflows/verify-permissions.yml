@@ -15,6 +15,7 @@ on:
       - 'laboratorio/**'
       - 'backend/**'
       - 'firebase.json'
+      - 'firebase.staging.json'
       - '.firebaserc'
       - 'index.html'
       - 'styles.css'
@@ -33,6 +34,7 @@ on:
       - 'laboratorio/**'
       - 'backend/**'
       - 'firebase.json'
+      - 'firebase.staging.json'
       - '.firebaserc'
       - 'index.html'
       - 'styles.css'
@@ -52,5 +54,7 @@ jobs:
         run: node --check app.js && node --check laboratorio/main.js && node --check laboratorio/staging.js && node --check firebase-config.staging.js && node --check laboratorio/engine.js && node --check license-definitions.js && node --check product-catalog.js && node --check visor-access.js && node --check activation-lifecycle.js
       - name: Verificar backend del emulador
         run: npm --prefix backend/functions run check && npm --prefix backend/functions test
+      - name: Verificar Staging desplegable
+        run: npm --prefix backend/staging-functions run check && npm --prefix backend/staging-functions test
       - name: Verificar modelo de permisos
         run: npm test
